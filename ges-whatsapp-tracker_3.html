@@ -1,0 +1,3590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GES WhatsApp Tracker</title>
+<style>
+  :root {
+    --ges-green: #127b14;
+    --ges-green-dark: #0d5c0f;
+    --ges-green-light: #1a9e1d;
+    --ges-yellow: #ffda18;
+    --ges-yellow-dark: #e6c400;
+    --white: #ffffff;
+    --gray-100: #f4f6f4;
+    --gray-200: #e8ede8;
+    --gray-300: #d0d9d0;
+    --gray-500: #6b8c6b;
+    --gray-700: #3d5c3d;
+    --text-dark: #1a2e1a;
+    --danger: #c0392b;
+    --danger-light: #fdf0ee;
+    --success: #127b14;
+    --success-light: #eef7ee;
+    --warning: #f39c12;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--gray-100);
+    color: var(--text-dark);
+    min-height: 100vh;
+  }
+
+  /* ─── GES HEADER ─── */
+  .ges-header {
+    background: var(--ges-green);
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .ges-header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Diagonal stripe pattern from GES branding */
+  .ges-header::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 200px; height: 200px;
+    background: rgba(255,218,24,0.18);
+    transform: rotate(35deg);
+    border-radius: 6px;
+  }
+  .ges-header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; right: 60px;
+    width: 120px; height: 120px;
+    background: rgba(255,218,24,0.12);
+    transform: rotate(35deg);
+    border-radius: 4px;
+  }
+
+  .ges-logo-block {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .ges-emblem {
+    width: 52px; height: 52px;
+    background: var(--ges-yellow);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900;
+    font-size: 20px;
+    color: var(--ges-green-dark);
+    letter-spacing: -1px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    flex-shrink: 0;
+  }
+
+  .ges-title-block h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.3px;
+  }
+  .ges-title-block p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.75);
+    margin-top: 2px;
+  }
+
+  .header-nav {
+    display: flex;
+    gap: 6px;
+    z-index: 2;
+    position: relative;
+    flex-wrap: wrap;
+  }
+
+  .nav-btn {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    background: var(--ges-yellow);
+    color: var(--ges-green-dark);
+    border-color: var(--ges-yellow);
+    font-weight: 700;
+  }
+
+  /* ─── YELLOW ACCENT BAR ─── */
+  .accent-bar {
+    height: 5px;
+    background: linear-gradient(90deg, var(--ges-yellow) 0%, var(--ges-yellow-dark) 50%, var(--ges-yellow) 100%);
+  }
+
+  /* ─── PAGES ─── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+  /* ─── LANDING PAGE ─── */
+  .landing-hero {
+    text-align: center;
+    padding: 50px 20px 30px;
+  }
+  .landing-hero h2 {
+    font-size: 28px;
+    color: var(--ges-green-dark);
+    font-weight: 800;
+  }
+  .landing-hero p {
+    color: var(--gray-500);
+    margin-top: 8px;
+    font-size: 15px;
+  }
+
+  .role-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+    max-width: 700px;
+    margin: 36px auto 0;
+  }
+
+  .role-card {
+    background: #fff;
+    border: 2px solid var(--gray-200);
+    border-radius: 16px;
+    padding: 32px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .role-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--ges-green);
+  }
+  .role-card:hover {
+    border-color: var(--ges-green);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(18,123,20,0.15);
+  }
+  .role-card .icon {
+    font-size: 48px;
+    margin-bottom: 14px;
+    display: block;
+  }
+  .role-card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ges-green-dark);
+  }
+  .role-card p {
+    font-size: 13px;
+    color: var(--gray-500);
+    margin-top: 6px;
+  }
+
+  /* ─── CARDS & PANELS ─── */
+  .card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ges-green-dark);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title .dot {
+    width: 10px; height: 10px;
+    background: var(--ges-yellow);
+    border-radius: 50%;
+  }
+
+  /* ─── FORM ELEMENTS ─── */
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: 6px;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--ges-green);
+  }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--ges-green);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--ges-green-dark); }
+  .btn-secondary {
+    background: var(--ges-yellow);
+    color: var(--ges-green-dark);
+  }
+  .btn-secondary:hover { background: var(--ges-yellow-dark); }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--ges-green);
+    color: var(--ges-green);
+  }
+  .btn-outline:hover { background: var(--success-light); }
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+
+  /* ─── TRACKER TABLE ─── */
+  .tracker-table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1.5px solid var(--gray-200);
+  }
+  .tracker-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 600px;
+  }
+  .tracker-table th {
+    background: var(--ges-green);
+    color: #fff;
+    padding: 10px 12px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .tracker-table th:first-child {
+    text-align: left;
+    min-width: 180px;
+  }
+  .tracker-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--gray-200);
+    text-align: center;
+    vertical-align: middle;
+  }
+  .tracker-table td:first-child {
+    text-align: left;
+    font-weight: 500;
+    color: var(--gray-700);
+    background: var(--gray-100);
+  }
+  .tracker-table tr:hover td { background: #f0f7f0; }
+  .tracker-table tr:hover td:first-child { background: #e8f3e8; }
+
+  .tracker-table input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--ges-green);
+    cursor: pointer;
+  }
+
+  .tracker-table .group-header {
+    background: var(--ges-green-dark) !important;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── PROGRESS ─── */
+  .progress-wrap {
+    margin: 20px 0;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .progress-label { font-size: 14px; font-weight: 600; color: var(--gray-700); }
+  .progress-pct { font-size: 20px; font-weight: 800; color: var(--ges-green); }
+  .progress-bar-bg {
+    height: 14px;
+    background: var(--gray-200);
+    border-radius: 7px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--ges-green-light), var(--ges-green));
+    border-radius: 7px;
+    transition: width 0.5s ease;
+  }
+  .progress-bar-fill.warning { background: linear-gradient(90deg, #f39c12, #e67e22); }
+  .progress-bar-fill.danger { background: linear-gradient(90deg, #e74c3c, var(--danger)); }
+
+  /* ─── STATUS BADGE ─── */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .status-bonus {
+    background: var(--success-light);
+    color: var(--ges-green);
+    border: 1.5px solid #a8d8a9;
+  }
+  .status-sanction {
+    background: var(--danger-light);
+    color: var(--danger);
+    border: 1.5px solid #f5b7b1;
+  }
+  .status-neutral {
+    background: #fef9e7;
+    color: var(--warning);
+    border: 1.5px solid #fdeea3;
+  }
+
+  /* ─── STATS ROW ─── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: #fff;
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-card .stat-num {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--ges-green);
+  }
+  .stat-card .stat-label {
+    font-size: 11px;
+    color: var(--gray-500);
+    margin-top: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ─── QC TABLE ─── */
+  .qc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .qc-table th {
+    background: var(--ges-green);
+    color: #fff;
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .qc-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--gray-200);
+    vertical-align: middle;
+  }
+  .qc-table tr:hover td { background: #f0f7f0; }
+  .pct-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .pct-high { background: #d5f5d6; color: #0d5c0f; }
+  .pct-mid { background: #fef3cd; color: #856404; }
+  .pct-low { background: #fde8e6; color: #8b1a10; }
+
+  /* ─── PRIKAZ PAGE ─── */
+  .prikaz-doc {
+    background: #fff;
+    border-radius: 12px;
+    padding: 40px 48px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    max-width: 800px;
+    margin: 0 auto;
+    position: relative;
+    border-top: 6px solid var(--ges-green);
+  }
+  .prikaz-header {
+    text-align: center;
+    border-bottom: 2px solid var(--ges-green);
+    padding-bottom: 20px;
+    margin-bottom: 28px;
+  }
+  .prikaz-header h2 {
+    font-size: 22px;
+    color: var(--ges-green-dark);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .prikaz-header p { color: var(--gray-500); font-size: 13px; margin-top: 4px; }
+  .prikaz-section { margin-bottom: 22px; }
+  .prikaz-section h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ges-green);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .prikaz-section h3::before {
+    content: '';
+    width: 4px; height: 18px;
+    background: var(--ges-yellow);
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .prikaz-section p, .prikaz-section li {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-dark);
+  }
+  .prikaz-section ul { padding-left: 20px; }
+  .prikaz-section li { margin-bottom: 6px; }
+  .rule-box {
+    background: linear-gradient(135deg, #eef7ee, #f4faf4);
+    border: 1.5px solid #a8d8a9;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 12px 0;
+  }
+  .rule-box.warning-box {
+    background: #fdf8e6;
+    border-color: var(--ges-yellow-dark);
+  }
+
+  /* ─── LEVEL DESCRIPTION ─── */
+  .levels-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+  }
+  .level-card {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .level-header {
+    background: var(--ges-green);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .level-badge {
+    background: var(--ges-yellow);
+    color: var(--ges-green-dark);
+    font-weight: 900;
+    font-size: 16px;
+    padding: 4px 12px;
+    border-radius: 8px;
+  }
+  .level-name { font-size: 15px; font-weight: 700; }
+  .level-body { padding: 18px 20px; font-size: 13px; line-height: 1.7; color: var(--gray-700); }
+  .level-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  .skill-tag {
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-700);
+  }
+
+  /* ─── AI MESSAGE GENERATOR ─── */
+  .ai-panel {
+    background: linear-gradient(135deg, #f0f8f0, #fafff9);
+    border: 1.5px solid #b3dbb4;
+    border-radius: 14px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+  .ai-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .ai-icon {
+    width: 36px; height: 36px;
+    background: var(--ges-green);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .ai-header h3 { font-size: 16px; font-weight: 700; color: var(--ges-green-dark); }
+  .ai-header p { font-size: 12px; color: var(--gray-500); }
+
+  .ai-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .ai-output {
+    background: #fff;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 10px;
+    padding: 16px;
+    min-height: 120px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--text-dark);
+    white-space: pre-wrap;
+  }
+
+  .ai-actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+
+  textarea.ai-edit {
+    width: 100%;
+    background: #fff;
+    border: 1.5px solid var(--gray-300);
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.7;
+    min-height: 120px;
+    resize: vertical;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  textarea.ai-edit:focus { border-color: var(--ges-green); }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+  .modal-box h3 { font-size: 18px; font-weight: 700; color: var(--ges-green-dark); margin-bottom: 14px; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+  /* ─── EXPORT / IMPORT ─── */
+  .data-code {
+    background: var(--gray-100);
+    border: 1.5px solid var(--gray-300);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 11px;
+    font-family: monospace;
+    word-break: break-all;
+    max-height: 120px;
+    overflow-y: auto;
+    color: var(--gray-700);
+  }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 24px; right: 24px;
+    background: var(--ges-green-dark);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.3s;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.error { background: var(--danger); }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: var(--gray-200);
+    margin: 20px 0;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .ges-header-inner { flex-direction: column; gap: 12px; }
+    .header-nav { justify-content: center; }
+    .prikaz-doc { padding: 24px 20px; }
+  }
+
+  /* ─── PATTERNS (GES diagonal) ─── */
+  .ges-stripe-bg {
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 18px,
+      rgba(18,123,20,0.05) 18px,
+      rgba(18,123,20,0.05) 20px
+    );
+  }
+
+  .page-header {
+    background: var(--ges-green);
+    color: #fff;
+    padding: 20px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::after {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 140px; height: 140px;
+    background: rgba(255,218,24,0.15);
+    transform: rotate(30deg);
+    border-radius: 6px;
+  }
+  .page-header h2 {
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .page-header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.8);
+    margin-top: 3px;
+  }
+
+  .msg-num-badge {
+    background: var(--ges-yellow);
+    color: var(--ges-green-dark);
+    font-weight: 800;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 8px;
+    margin-left: 6px;
+  }
+
+  .sum-row td {
+    font-weight: 700 !important;
+    background: #eef7ee !important;
+    color: var(--ges-green-dark) !important;
+    border-top: 2px solid var(--ges-green) !important;
+  }
+
+  /* ═══ UI POLISH ═══ */
+  .page { animation: pageFade .28s ease; }
+  @keyframes pageFade { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform:none; } }
+
+  .btn { transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+  .btn:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,.14); }
+  .btn:active { transform: translateY(0); box-shadow: none; }
+
+  input, select, textarea { transition: border-color .15s, box-shadow .15s; }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--ges-green) !important;
+    box-shadow: 0 0 0 3px rgba(18,123,20,.14);
+    outline: none;
+  }
+
+  .tracker-table tbody tr, .qc-table tbody tr { transition: background .12s; }
+  .tracker-table tbody tr:hover, .qc-table tbody tr:hover { background: #f2faf2; }
+
+  ::-webkit-scrollbar { height: 9px; width: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gray-500); }
+
+  .modal-box { animation: popIn .2s ease; }
+  @keyframes popIn { from { opacity:0; transform: scale(.95); } to { opacity:1; transform: scale(1); } }
+
+  .pwd-eye {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; font-size: 17px; opacity: .55; padding: 4px;
+    transition: opacity .15s;
+  }
+  .pwd-eye:hover { opacity: 1; }
+
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 7px 15px; border-radius: 20px;
+    font-size: 12px; font-weight: 800; letter-spacing: .3px; white-space: nowrap;
+  }
+  .chip-approved  { background: #d5f5d6; color: #1b5e20; border: 1px solid #a8d8a9; }
+  .chip-submitted { background: #e3f0fd; color: #0d47a1; border: 1px solid #90caf9; }
+
+  .btn-submit-bright {
+    background: var(--ges-yellow); color: var(--ges-green-dark);
+    border: none; font-weight: 800;
+    animation: pulseGlow 2.2s infinite;
+  }
+  @keyframes pulseGlow {
+    0%   { box-shadow: 0 0 0 0 rgba(255,218,24,.55); }
+    70%  { box-shadow: 0 0 0 11px rgba(255,218,24,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,218,24,0); }
+  }
+  .btn-resubmit {
+    background: rgba(255,255,255,.14); color: #fff;
+    border: 1.5px solid rgba(255,255,255,.75); font-weight: 700;
+  }
+
+  .role-card { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .role-card:active { transform: scale(.98); }
+
+  .stat-card { transition: transform .15s ease, box-shadow .15s ease; }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(18,123,20,.12); }
+
+  @media (max-width: 760px) {
+    .header-nav { flex-wrap: wrap; justify-content: center; }
+    .page-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .page-header > div:last-child { width: 100%; }
+    .modal-box { margin: 10px; }
+  }
+
+  #qc-password-wrap {
+    max-width: 380px;
+    margin: 60px auto;
+    text-align: center;
+  }
+  #qc-password-wrap .lock-icon { font-size: 56px; margin-bottom: 16px; }
+  #qc-password-wrap h3 { font-size: 20px; font-weight: 700; color: var(--ges-green-dark); margin-bottom: 6px; }
+  #qc-password-wrap p { color: var(--gray-500); font-size: 14px; margin-bottom: 20px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+    color: var(--gray-500);
+  }
+  .empty-state .empty-icon { font-size: 56px; margin-bottom: 14px; }
+  .empty-state h3 { font-size: 17px; font-weight: 700; color: var(--gray-700); margin-bottom: 6px; }
+
+  /* Program tabs */
+  .prog-tab {
+    border: none;
+    background: transparent;
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-500);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+  .prog-tab:hover { color: var(--ges-green); }
+  .prog-tab.active {
+    color: var(--ges-green);
+    border-bottom-color: var(--ges-green);
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<div class="ges-header">
+  <div class="ges-header-inner">
+    <div class="ges-logo-block">
+      <div class="ges-emblem">GES</div>
+      <div class="ges-title-block">
+        <h1>WhatsApp Group Tracker</h1>
+        <p>Global English School — Teacher Progress System</p>
+      </div>
+    </div>
+    <nav class="header-nav" id="main-nav" style="display:none;">
+      <button class="nav-btn active" onclick="showPage('landing')">🏠 Home</button>
+      <button class="nav-btn" onclick="showPage('tracker')">📋 My Tracker</button>
+      <button class="nav-btn" onclick="showPage('ai')">🤖 AI Messages</button>
+      <button class="nav-btn" onclick="showPage('parent-msg')">📨 Parent Info</button>
+      <button class="nav-btn" onclick="showPage('qc')">👁 QC Manager</button>
+    </nav>
+    <div id="user-nav" style="display:none; align-items:center; gap:10px; z-index:2; position:relative;">
+      <span id="user-badge" style="background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;"></span>
+      <button class="nav-btn" onclick="logoutUser()" style="background:rgba(255,255,255,0.1);">🚪 Logout</button>
+    </div>
+  </div>
+</div>
+<div class="accent-bar"></div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: LOGIN
+═══════════════════════════════════════════ -->
+<div id="page-login" class="page active">
+  <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#f0f7f0,#e8f3e8); padding:20px;">
+    <div style="background:#fff;border-radius:20px;box-shadow:0 8px 40px rgba(18,123,20,0.15);padding:40px 36px;width:100%;max-width:420px;border-top:5px solid var(--ges-green);">
+      <div style="text-align:center;margin-bottom:28px;">
+        <div style="width:64px;height:64px;background:var(--ges-green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:var(--ges-yellow);margin:0 auto 14px;letter-spacing:-1px;">GES</div>
+        <h2 style="font-size:22px;font-weight:800;color:var(--ges-green-dark);">WhatsApp Tracker</h2>
+        <p style="font-size:14px;color:var(--gray-500);margin-top:4px;">Global English School — Teacher Portal</p>
+      </div>
+
+      <!-- Login form -->
+      <div id="login-form">
+        <div style="display:flex;background:var(--gray-100);border-radius:10px;padding:4px;margin-bottom:20px;">
+          <button onclick="switchAuthTab('login')" id="tab-login" style="flex:1;padding:8px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;background:var(--ges-green);color:#fff;transition:all 0.2s;">Sign In</button>
+          <button onclick="switchAuthTab('register')" id="tab-register" style="flex:1;padding:8px;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;background:transparent;color:var(--gray-500);transition:all 0.2s;">Register</button>
+        </div>
+
+        <div id="auth-login-fields">
+          <div class="form-group" style="margin-bottom:14px;">
+            <label>Username</label>
+            <input type="text" id="login-username" placeholder="Name_Surname" autocomplete="username" style="font-family:monospace;">
+          </div>
+          <div class="form-group" style="margin-bottom:20px;">
+            <label>Password</label>
+            <div style="position:relative;">
+              <input type="password" id="login-password" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" style="padding-right:44px;width:100%;">
+              <button type="button" class="pwd-eye" onclick="togglePwd('login-password', this)" title="Show password">👁</button>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:12px;" onclick="doLogin()">🔐 Sign In</button>
+        </div>
+
+        <div id="auth-register-fields" style="display:none;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" id="reg-firstname" placeholder="First name" oninput="updateRegPreview()">
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" id="reg-lastname" placeholder="Last name" oninput="updateRegPreview()" onkeydown="if(event.key==='Enter')doRegister()">
+            </div>
+          </div>
+          <div style="background:#f0f9f0;border:1.5px solid #a8d8a9;border-radius:12px;padding:14px 16px;margin-bottom:20px;">
+            <div style="font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--ges-green-dark);text-transform:uppercase;margin-bottom:10px;">🔑 Your login details — created automatically</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:6px;">
+              <span style="color:var(--gray-500);">Login</span>
+              <strong id="reg-username-preview" style="font-family:monospace;color:var(--ges-green-dark);">—</strong>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;">
+              <span style="color:var(--gray-500);">Password</span>
+              <strong id="reg-password-preview" style="font-family:monospace;color:var(--ges-green-dark);">—</strong>
+            </div>
+            <div style="font-size:11px;color:var(--gray-500);margin-top:10px;">💡 Remember these — you will use them to sign in.</div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:12px;" onclick="doRegister()">✅ Create Account</button>
+        </div>
+
+        <div style="text-align:center;margin-top:16px;font-size:12px;color:var(--gray-500);line-height:1.6;">
+          Login format: <strong style="font-family:monospace;">Name_Surname</strong> · Password: <strong style="font-family:monospace;">namesurname</strong><br>
+          QC Manager? Sign in as a teacher first, then open the QC tab.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: LANDING
+═══════════════════════════════════════════ -->
+<div id="page-landing" class="page">
+  <div class="landing-hero ges-stripe-bg">
+    <h2 id="landing-hello">Welcome to GES WhatsApp Tracker</h2>
+    <p>Track your group messaging progress, generate AI-powered messages, and monitor results in one place.</p>
+  </div>
+  <div class="container">
+    <div class="role-cards">
+      <div class="role-card" onclick="showPage('tracker')">
+        <span class="icon">👩‍🏫</span>
+        <h3>Teacher</h3>
+        <p>Fill in your WhatsApp group tracker and track your 13 messages per group</p>
+      </div>
+      <div class="role-card" onclick="showPage('qc')">
+        <span class="icon">📊</span>
+        <h3>QC Manager</h3>
+        <p>View all teacher trackers, check completion rates, and review bonuses/sanctions</p>
+      </div>
+      <div class="role-card" onclick="showPage('ai')">
+        <span class="icon">🤖</span>
+        <h3>AI Message Generator</h3>
+        <p>Generate or edit WhatsApp messages for your groups with AI assistance</p>
+      </div>
+      <div class="role-card" onclick="showPage('parent-msg')">
+        <span class="icon">📨</span>
+        <h3>Parent Info Generator</h3>
+        <p>Generate detailed course info messages for parents in Russian or Kazakh</p>
+      </div>
+    </div>
+
+    <!-- Quick rule summary -->
+    <div class="card" style="margin-top:32px; border-left: 4px solid var(--ges-green);">
+      <div class="card-title"><span class="dot"></span> How the Tracker Works</div>
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap:16px; font-size:14px; line-height:1.7;">
+        <div>
+          <strong style="color:var(--ges-green)">📨 13 messages per group</strong><br>
+          Each teacher sends 13 specific WhatsApp messages to each group per month.
+        </div>
+        <div>
+          <strong style="color:var(--ges-green)">✅ 100% = +3% Bonus</strong><br>
+          Teachers who complete all messages for all groups receive a 3% salary bonus.
+        </div>
+        <div>
+          <strong style="color:var(--danger)">⚠️ Below 69% = −3% Sanction</strong><br>
+          Completion below 69% results in a 3% salary deduction.
+        </div>
+        <div>
+          <strong style="color:var(--ges-green)">📤 Submit to QC</strong><br>
+          Press "Submit to QC" and the QC Manager instantly sees your tracker.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: TEACHER TRACKER
+═══════════════════════════════════════════ -->
+<div id="page-tracker" class="page">
+  <div class="page-header">
+    <div>
+      <h2>📋 My WhatsApp Tracker</h2>
+      <p>Track your 13 messages per group — complete all to earn your bonus</p>
+    </div>
+    <div style="display:flex; gap:8px; z-index:2; flex-wrap:wrap;">
+      <select id="history-month-select" onchange="loadMonthFromHistory(this.value)" style="padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.15);color:#fff;font-size:13px;font-weight:600;cursor:pointer;">
+      </select>
+      <button class="btn btn-secondary btn-sm" onclick="saveTracker()">💾 Save</button>
+      <span id="submit-area" style="display:flex;gap:8px;align-items:center;"></span>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- Teacher Info -->
+    <div class="card">
+      <div class="card-title"><span class="dot"></span> Teacher Information</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name *</label>
+          <input type="text" id="teacher-firstname" placeholder="Enter your first name" oninput="autoSave()">
+        </div>
+        <div class="form-group">
+          <label>Last Name (Surname) *</label>
+          <input type="text" id="teacher-lastname" placeholder="Enter your surname" oninput="autoSave()">
+        </div>
+        <div class="form-group">
+          <label>Month / Period *</label>
+          <input type="month" id="tracker-month" onchange="switchTrackerMonth(this.value)">
+        </div>
+        <div class="form-group">
+          <label>Number of Groups *</label>
+          <select id="num-groups" onchange="buildTrackerTable()">
+            <option value="">— Select —</option>
+            <option value="1">1 group</option>
+            <option value="2">2 groups</option>
+            <option value="3">3 groups</option>
+            <option value="4">4 groups</option>
+            <option value="5">5 groups</option>
+            <option value="6">6 groups</option>
+            <option value="7">7 groups</option>
+            <option value="8">8 groups</option>
+            <option value="9">9 groups</option>
+            <option value="10">10 groups</option>
+            <option value="11">11 groups</option>
+            <option value="12">12 groups</option>
+            <option value="13">13 groups</option>
+            <option value="14">14 groups</option>
+            <option value="15">15 groups</option>
+          </select>
+        </div>
+      </div>
+      <!-- Group names row -->
+      <div id="group-names-row" style="display:none;">
+        <div class="divider"></div>
+        <div class="card-title" style="margin-bottom:10px;"><span class="dot"></span> Group IDs <span style="font-size:12px;font-weight:400;color:var(--gray-500);margin-left:6px;">Enter each group ID as it appears in the CRM system</span></div>
+        <div id="group-names-inputs" class="form-row"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div id="stats-section" style="display:none;">
+      <div class="stats-row" id="stats-row"></div>
+      <div class="card">
+        <div class="progress-wrap">
+          <div class="progress-info">
+            <span class="progress-label">Overall Completion</span>
+            <span class="progress-pct" id="pct-display">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:8px;">
+          <span id="status-badge" class="status-badge status-neutral">⏳ Fill in your tracker to see result</span>
+          <span style="font-size:13px; color:var(--gray-500);">Total required messages: <strong id="total-required">0</strong> | Sent: <strong id="total-sent">0</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tracker Table -->
+    <div id="tracker-table-section" style="display:none;">
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+          <div class="card-title" style="margin-bottom:0;"><span class="dot"></span> Message Tracker <span class="msg-num-badge">13 per group</span></div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline btn-sm" onclick="selectAll(true)">☑ Check All</button>
+            <button class="btn btn-outline btn-sm" onclick="selectAll(false)">☐ Uncheck All</button>
+          </div>
+        </div>
+        <div class="tracker-table-wrap">
+          <table class="tracker-table" id="tracker-table"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hint -->
+    <div id="tracker-hint" class="card" style="text-align:center; padding: 48px; border: 2px dashed var(--gray-300);">
+      <div style="font-size:48px; margin-bottom:12px;">📋</div>
+      <p style="color:var(--gray-500); font-size:15px;">Fill in your name and select the number of groups to start tracking</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: AI MESSAGES
+═══════════════════════════════════════════ -->
+<div id="page-ai" class="page">
+  <div class="page-header">
+    <div>
+      <h2>🤖 AI Message Generator</h2>
+      <p>Generate or refine WhatsApp messages for your groups</p>
+    </div>
+  </div>
+  <div class="container">
+    <div class="ai-panel">
+      <div class="ai-header">
+        <div class="ai-icon">🤖</div>
+        <div>
+          <h3>GES Message Assistant</h3>
+          <p>Output: 🇷🇺 Russian + 🇰🇿 Kazakh simultaneously — regardless of input language</p>
+        </div>
+      </div>
+
+      <div class="ai-controls">
+        <div class="form-group">
+          <label>Message Type</label>
+          <select id="ai-msg-type">
+            <option value="first-lesson-message">📘 1. 1st Lesson Message</option>
+            <option value="first-lesson-video">🎥 2. 1st Lesson Video</option>
+            <option value="level-expectations">📕 3. Level Expectations</option>
+            <option value="process-1">🔄 4. Process Videos</option>
+            <option value="process-2">🔄 5. Process Videos</option>
+            <option value="process-3">🔄 6. Process Videos</option>
+            <option value="process-4">🔄 7. Process Videos</option>
+            <option value="progress-1">📊 8. Progress</option>
+            <option value="progress-2">📊 9. Progress</option>
+            <option value="congrats">🎉 10. Congratulations</option>
+            <option value="announcements-1">📣 11. Announcements</option>
+            <option value="announcements-2">📣 12. Announcements</option>
+            <option value="motivation">🚀 13. Motivation</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>GES Program</label>
+          <select id="ai-level">
+            <option value="Montessori">🌱 Montessori</option>
+            <option value="Starters">⭐ Starters</option>
+            <option value="Primary" selected>📗 Primary</option>
+            <option value="Teens">🎒 Teens</option>
+            <option value="Higher Levels">🏆 Higher Levels</option>
+            <option value="IELTS">📝 IELTS</option>
+          </select>
+        </div>
+        <div class="form-group" style="display:none;"><select id="ai-tone"><option value="friendly">Friendly</option></select></div>
+        <div class="form-group">
+          <label>Group Name (optional)</label>
+          <input type="text" id="ai-group-name" placeholder="e.g. Morning B1 Group">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>Your message / instructions <span style="color:var(--gray-500);font-weight:400;font-size:11px;">(any language — will be translated to 🇷🇺 Russian & 🇰🇿 Kazakh)</span></label>
+        <textarea class="ai-edit" id="ai-custom-note" rows="3" placeholder="Write your message here in any language, or add instructions for the AI to include..."></textarea>
+      </div>
+<div style="display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="generateMessage()">✨ Generate Message</button>
+        <button class="btn btn-outline" onclick="clearAI()">🗑 Clear</button>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label style="font-size:13px; font-weight:600; color:var(--gray-700);">Generated / Edit Message:</label>
+      </div>
+      <textarea class="ai-edit" id="ai-output" rows="7" placeholder="Your generated message will appear here. You can also type or paste a message to edit it."></textarea>
+
+      <div class="ai-actions">
+        <button class="btn btn-secondary btn-sm" onclick="copyMessage()">📋 Copy Message</button>
+        <button class="btn btn-outline btn-sm" onclick="improveFormal()">🎩 Make Formal</button>
+        <button class="btn btn-outline btn-sm" onclick="improveFriendly()">😊 Make Friendly</button>
+        <button class="btn btn-outline btn-sm" onclick="makeShorter()">✂️ Make Shorter</button>
+        <button class="btn btn-outline btn-sm" onclick="addEmoji()">😄 Add Emoji</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: LEVELS
+═══════════════════════════════════════════ -->
+<div id="page-levels" class="page">
+  <div class="page-header">
+    <div>
+      <h2>📚 Level Descriptions</h2>
+      <p>CEFR Level guide for GES teachers — tailor your group messages to each level</p>
+    </div>
+  </div>
+  <div class="container">
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title"><span class="dot"></span> Why Levels Matter for WhatsApp Messages</div>
+      <p style="font-size:14px; line-height:1.7; color:var(--gray-700);">The language complexity, vocabulary, and length of your WhatsApp group messages should be appropriate for your group's CEFR level. A1 students need simple short sentences; C1 students can handle complex grammar and idiomatic expressions. Use this guide when composing or generating messages.</p>
+    </div>
+    <div class="levels-grid">
+
+      <div class="level-card">
+        <div class="level-header">
+          <div class="level-badge">A1</div>
+          <div class="level-name">Beginner</div>
+        </div>
+        <div class="level-body">
+          <p>Students know very basic English. They can understand simple greetings, numbers, and common words. Communication should be extremely simple.</p>
+          <p style="margin-top:10px;"><strong>Message style:</strong> Very short sentences. Simple present tense. Common words only. Use emoji to clarify meaning.</p>
+          <p style="margin-top:8px;"><strong>Example:</strong> <em>"Hello! 👋 Today's lesson is at 10:00 AM. See you! 😊"</em></p>
+          <div class="level-skills">
+            <span class="skill-tag">Simple vocabulary</span>
+            <span class="skill-tag">1–2 sentences</span>
+            <span class="skill-tag">Emoji helpful</span>
+            <span class="skill-tag">Present tense</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="level-card">
+        <div class="level-header">
+          <div class="level-badge">A2</div>
+          <div class="level-name">Elementary</div>
+        </div>
+        <div class="level-body">
+          <p>Students understand frequently used expressions and can communicate in simple, routine tasks. They know basic past and future tenses.</p>
+          <p style="margin-top:10px;"><strong>Message style:</strong> Short paragraphs. Simple vocabulary with occasional new words. Past and future tenses. Clear structure.</p>
+          <p style="margin-top:8px;"><strong>Example:</strong> <em>"Good morning! 🌞 Don't forget — your homework is due tomorrow. Please complete exercise 4 on page 32. Good luck!"</em></p>
+          <div class="level-skills">
+            <span class="skill-tag">Basic vocabulary</span>
+            <span class="skill-tag">2–4 sentences</span>
+            <span class="skill-tag">Clear instructions</span>
+            <span class="skill-tag">All basic tenses</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="level-card">
+        <div class="level-header">
+          <div class="level-badge">B1</div>
+          <div class="level-name">Intermediate</div>
+        </div>
+        <div class="level-body">
+          <p>Students can understand main points of clear standard input on familiar matters. They can deal with most travel situations and describe experiences.</p>
+          <p style="margin-top:10px;"><strong>Message style:</strong> Normal paragraph length. Varied vocabulary. Can include phrasal verbs and common idioms. Discussion questions welcome.</p>
+          <p style="margin-top:8px;"><strong>Example:</strong> <em>"This week's grammar focus: the Present Perfect! 🎯 We use it to talk about experiences and recent events. Try to use it in a sentence today and share it here!"</em></p>
+          <div class="level-skills">
+            <span class="skill-tag">Phrasal verbs</span>
+            <span class="skill-tag">Common idioms</span>
+            <span class="skill-tag">Discussion prompts</span>
+            <span class="skill-tag">All tenses</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="level-card">
+        <div class="level-header">
+          <div class="level-badge">B2</div>
+          <div class="level-name">Upper-Intermediate</div>
+        </div>
+        <div class="level-body">
+          <p>Students can understand complex texts and interact with a degree of fluency with native speakers. They can produce clear, detailed text on a wide range of subjects.</p>
+          <p style="margin-top:10px;"><strong>Message style:</strong> Richer vocabulary. Can include less common idioms and complex grammar (conditionals, passive voice). Encourage opinion sharing.</p>
+          <p style="margin-top:8px;"><strong>Example:</strong> <em>"Food for thought 🤔: If you could live in any English-speaking country, which would you choose and why? Share your thoughts — there's no wrong answer!"</em></p>
+          <div class="level-skills">
+            <span class="skill-tag">Complex grammar</span>
+            <span class="skill-tag">Idioms</span>
+            <span class="skill-tag">Opinion tasks</span>
+            <span class="skill-tag">Academic vocab</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="level-card">
+        <div class="level-header">
+          <div class="level-badge">C1</div>
+          <div class="level-name">Advanced</div>
+        </div>
+        <div class="level-body">
+          <p>Students can express themselves fluently and spontaneously, use language flexibly and effectively for social, academic and professional purposes.</p>
+          <p style="margin-top:10px;"><strong>Message style:</strong> Native-like language. Sophisticated vocabulary. Nuanced ideas. Can reference articles, literature, and current events. Challenge them intellectually.</p>
+          <p style="margin-top:8px;"><strong>Example:</strong> <em>"This week's reading: 'The Paradox of Choice' by Barry Schwartz. Consider how the concept of decision fatigue applies to language learning. We'll debate this on Saturday!"</em></p>
+          <div class="level-skills">
+            <span class="skill-tag">Advanced vocab</span>
+            <span class="skill-tag">Sophisticated ideas</span>
+            <span class="skill-tag">Debate tasks</span>
+            <span class="skill-tag">Cultural references</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="level-card">
+        <div class="level-header" style="background: var(--ges-yellow-dark);">
+          <div class="level-badge" style="background:var(--ges-green); color:#fff;">C2</div>
+          <div class="level-name" style="color:var(--text-dark);">Proficiency</div>
+        </div>
+        <div class="level-body">
+          <p>Students have mastered English to the level of a highly competent native speaker. They can understand virtually everything and express subtle shades of meaning.</p>
+          <p style="margin-top:10px;"><strong>Message style:</strong> Treat as near-native speakers. Use humour, sarcasm, literary references. Push critical thinking and creative tasks.</p>
+          <p style="margin-top:8px;"><strong>Example:</strong> <em>"'The limits of my language are the limits of my world' — Wittgenstein. Do you agree? Write 3 sentences that push the limits of YOUR English world this week. 🌍"</em></p>
+          <div class="level-skills">
+            <span class="skill-tag">Near-native</span>
+            <span class="skill-tag">Literary refs</span>
+            <span class="skill-tag">Creative tasks</span>
+            <span class="skill-tag">Critical thinking</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Message complexity table -->
+    <div class="card" style="margin-top:24px;">
+      <div class="card-title"><span class="dot"></span> Quick Level Reference for Messages</div>
+      <div class="tracker-table-wrap">
+        <table class="tracker-table">
+          <thead>
+            <tr>
+              <th>Level</th>
+              <th>Sentence Length</th>
+              <th>Vocabulary</th>
+              <th>Grammar Used</th>
+              <th>Message Length</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>A1</strong></td><td>Very short (5–8 words)</td><td>Basic 500 words</td><td>Present simple only</td><td>1–2 sentences</td></tr>
+            <tr><td><strong>A2</strong></td><td>Short (8–12 words)</td><td>1,000 words</td><td>Past, future basic</td><td>2–4 sentences</td></tr>
+            <tr><td><strong>B1</strong></td><td>Medium (10–15 words)</td><td>2,000–3,000 words</td><td>All basic tenses, conditionals</td><td>1 short paragraph</td></tr>
+            <tr><td><strong>B2</strong></td><td>Normal (12–20 words)</td><td>5,000+ words</td><td>Complex grammar, passive</td><td>1–2 paragraphs</td></tr>
+            <tr><td><strong>C1</strong></td><td>Any length</td><td>Advanced, idiomatic</td><td>All structures</td><td>2–3 paragraphs</td></tr>
+            <tr><td><strong>C2</strong></td><td>Native-like</td><td>Unrestricted</td><td>All + stylistic variation</td><td>Any</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     PAGE: QC MANAGER
+═══════════════════════════════════════════ -->
+<div id="page-qc" class="page">
+  <div class="page-header">
+    <div>
+      <h2>👁 QC Manager Dashboard</h2>
+      <p>Submitted teacher trackers — review, correct and approve</p>
+    </div>
+    <div style="display:flex; gap:8px; z-index:2;">
+      <button class="btn btn-secondary btn-sm" onclick="openImportModal()">📥 Import Teacher Data</button>
+      <button class="btn btn-outline btn-sm" style="color:#fff;border-color:#fff;" onclick="clearAllQCData()">🗑 Clear All</button>
+    </div>
+  </div>
+  <div class="container">
+    <!-- Password gate -->
+    <div id="qc-password-wrap">
+      <div class="lock-icon">🔒</div>
+      <h3>QC Manager Access</h3>
+      <p>Enter the QC password to access the dashboard</p>
+      <div class="form-group" style="margin-bottom:14px; position:relative;">
+        <input type="password" id="qc-pwd-input" placeholder="Enter password" onkeydown="if(event.key==='Enter') unlockQC()" style="text-align:center; font-size:16px; padding-right:44px;width:100%;">
+        <button type="button" class="pwd-eye" onclick="togglePwd('qc-pwd-input', this)" title="Show password">👁</button>
+      </div>
+      <button class="btn btn-primary" onclick="unlockQC()">🔓 Unlock Dashboard</button>
+    </div>
+
+    <!-- QC Dashboard (hidden until password) -->
+    <div id="qc-dashboard" style="display:none;">
+      <!-- Summary stats -->
+      <div class="stats-row" id="qc-stats-row">
+        <div class="stat-card"><div class="stat-num" id="qc-total-teachers">0</div><div class="stat-label">Teachers</div></div>
+        <div class="stat-card"><div class="stat-num" id="qc-avg-completion">—</div><div class="stat-label">Avg Completion</div></div>
+        <div class="stat-card"><div class="stat-num" id="qc-bonus-count" style="color:var(--ges-green)">0</div><div class="stat-label">Bonus (100%)</div></div>
+        <div class="stat-card"><div class="stat-num" id="qc-sanction-count" style="color:var(--danger)">0</div><div class="stat-label">Sanction (&lt;69%)</div></div>
+      </div>
+
+      <!-- Teacher table -->
+      <div class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+          <div class="card-title" style="margin-bottom:0;"><span class="dot"></span> Teacher Submissions</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <select id="qc-month-filter" onchange="renderQCTable()" style="padding:7px 12px;border:1.5px solid var(--ges-green);border-radius:8px;font-size:13px;font-weight:700;color:var(--ges-green-dark);cursor:pointer;background:#f0f9f0;"></select>
+            <input type="text" id="qc-search" placeholder="🔍 Search teacher..." style="padding:7px 14px; border:1.5px solid var(--gray-300); border-radius:8px; font-size:13px; outline:none;" oninput="renderQCTable()">
+            <button class="btn btn-sm" style="background:#1b5e20;color:#fff;border:none;white-space:nowrap;" onclick="exportQCExcel()">📊 Export Excel</button>
+            <button class="btn btn-sm" style="background:#2e7d32;color:#fff;border:none;white-space:nowrap;" onclick="openGraphModal()">📈 Export Graph</button>
+            <button class="btn btn-sm" style="background:#1565c0;color:#fff;border:none;white-space:nowrap;" onclick="openAnalysisModal()">🔬 Analysis</button>
+            <button class="btn btn-sm" style="background:#6a1b9a;color:#fff;border:none;white-space:nowrap;" onclick="openUsersModal()">👥 Users</button>
+            <button class="btn btn-sm" style="background:#c62828;color:#fff;border:none;white-space:nowrap;" onclick="clearAllTeacherData()">🗑 Clear All Data</button>
+          </div>
+        </div>
+        <div class="tracker-table-wrap">
+          <table class="qc-table" id="qc-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Teacher Name</th>
+                <th>Month</th>
+                <th>IDs</th>
+                <th>Required</th>
+                <th>Sent</th>
+                <th>Completion</th>
+                <th>Status</th>
+                <th>QC Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="qc-table-body">
+              <tr><td colspan="10" style="text-align:center;padding:40px;color:var(--gray-500);">No submissions yet. Ask teachers to press "Submit to QC".</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Detailed view area -->
+      <div id="qc-detail" style="display:none;" class="card">
+        <div class="card-title"><span class="dot"></span> <span id="qc-detail-name">Teacher Detail</span></div>
+        <div id="qc-detail-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════ -->
+
+<!-- Export Modal -->
+<div class="modal-overlay" id="modal-export">
+  <div class="modal-box">
+    <h3>📤 Export Tracker Data</h3>
+    <p style="font-size:14px; color:var(--gray-500); margin-bottom:14px;">Copy the code below and send it to your QC Manager, or they can import the downloaded file.</p>
+    <div class="data-code" id="export-code-display"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-export')">Close</button>
+      <button class="btn btn-secondary" onclick="copyExportCode()">📋 Copy Code</button>
+      <button class="btn btn-primary" onclick="downloadExport()">⬇️ Download File</button>
+    </div>
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal-overlay" id="modal-import">
+  <div class="modal-box">
+    <h3>📥 Import Teacher Data</h3>
+    <p style="font-size:14px; color:var(--gray-500); margin-bottom:14px;">Paste the teacher's exported code, or upload their .json file.</p>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>Paste Export Code</label>
+      <textarea class="ai-edit" id="import-code-input" rows="5" placeholder="Paste the teacher's export code here..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Or upload .json file</label>
+      <input type="file" accept=".json" id="import-file-input" onchange="loadImportFile(event)" style="font-size:13px;">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-import')">Cancel</button>
+      <button class="btn btn-primary" onclick="importData()">📥 Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- QC Detail Modal -->
+<div class="modal-overlay" id="modal-qc-detail">
+  <div class="modal-box" style="max-width:780px; max-height:92vh; overflow-y:auto;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
+      <h3 id="modal-detail-title" style="margin:0;">Teacher Details</h3>
+      <span style="background:#fff3cd;border:1px solid #ffc107;color:#856404;padding:4px 12px;border-radius:12px;font-size:12px;font-weight:700;">✏️ QC Edit Mode</span>
+    </div>
+    <p style="font-size:13px;color:var(--gray-500);margin-bottom:16px;">Check or uncheck messages to correct the teacher's submission. Changes are saved back to the teacher's tracker.</p>
+    <div id="modal-detail-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-qc-detail')">Cancel</button>
+      <button class="btn btn-danger btn-sm" onclick="resetTeacherTracker()" style="margin-right:auto;">🗑 Reset All</button>
+      <button class="btn btn-primary" onclick="saveQCCorrection()">💾 Save Corrections</button>
+      <button class="btn btn-sm" style="background:var(--ges-green);color:#fff;border:none;font-weight:700;" onclick="approveQCCorrection()">✅ Approve & Lock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Users Modal -->
+<div class="modal-overlay" id="modal-users">
+  <div class="modal-box" style="max-width:720px; max-height:92vh; overflow-y:auto;">
+    <h3>👥 User Accounts</h3>
+    <p style="font-size:13px;color:var(--gray-500);margin-bottom:14px;">All registered logins and passwords. Visible to QC only.</p>
+    <div class="tracker-table-wrap" style="margin-bottom:18px;">
+      <table class="qc-table">
+        <thead><tr><th>#</th><th>Full Name</th><th>Login</th><th>Password</th><th></th></tr></thead>
+        <tbody id="users-table-body"></tbody>
+      </table>
+    </div>
+    <div style="background:#f8fdf8;border:1.5px solid var(--gray-200);border-radius:10px;padding:14px;">
+      <div style="font-size:13px;font-weight:700;color:var(--ges-green-dark);margin-bottom:10px;">➕ Add New User</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end;">
+        <div class="form-group"><label style="font-size:11px;">First Name</label><input type="text" id="newuser-fn" placeholder="First name" oninput="updateNewUserPwd()"></div>
+        <div class="form-group"><label style="font-size:11px;">Surname</label><input type="text" id="newuser-ln" placeholder="Surname" oninput="updateNewUserPwd()"></div>
+        <div class="form-group"><label style="font-size:11px;">Password (auto)</label><input type="text" id="newuser-pwd" placeholder="namesurname"></div>
+        <button class="btn btn-primary btn-sm" style="height:40px;" onclick="qcAddUser()">Add</button>
+      </div>
+      <p style="font-size:11px;color:var(--gray-500);margin-top:6px;">Login is created automatically as <strong>Name_Surname</strong>, password as <strong>namesurname</strong> (you can edit it before adding).</p>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-users')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Graph Modal -->
+<div class="modal-overlay" id="modal-graph">
+  <div class="modal-box" style="max-width:1100px; max-height:94vh; overflow-y:auto;">
+    <h3 id="graph-modal-title">📈 Completion by Teacher</h3>
+    <p style="font-size:13px;color:var(--gray-500);margin-bottom:12px;">Teachers sorted from lowest to highest completion. Use the month filter on the dashboard to change the period.</p>
+    <div style="overflow-x:auto;border:1px solid var(--gray-200);border-radius:10px;padding:10px;background:#fff;">
+      <div style="height:520px;"><canvas id="graph-canvas"></canvas></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-graph')">Close</button>
+      <button class="btn btn-primary" onclick="downloadGraphPNG()">⬇️ Download PNG</button>
+    </div>
+  </div>
+</div>
+
+<!-- Analysis Modal -->
+<div class="modal-overlay" id="modal-analysis">
+  <div class="modal-box" style="max-width:900px; max-height:94vh; overflow-y:auto;">
+    <h3>🔬 Progress Analysis</h3>
+    <p style="font-size:13px;color:var(--gray-500);margin-bottom:12px;">Compare each teacher's progress across months, or view GES overall performance vs previous months.</p>
+    <div class="form-group" style="margin-bottom:14px;">
+      <label>View</label>
+      <select id="analysis-subject" onchange="renderAnalysisChart()"></select>
+    </div>
+    <div style="border:1px solid var(--gray-200);border-radius:10px;padding:10px;background:#fff;">
+      <div style="height:360px;"><canvas id="analysis-canvas"></canvas></div>
+    </div>
+    <div id="analysis-summary" style="margin-top:12px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-analysis')">Close</button>
+      <button class="btn btn-primary" onclick="downloadAnalysisPNG()">⬇️ Download PNG</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+// ─── FIREBASE ───
+const firebaseConfig = {
+  apiKey: "AIzaSyA5esJfEr7O-5Vk6es3YiRKUTHZc-sNw4Q",
+  authDomain: "ges-tracker-9a02e.firebaseapp.com",
+  projectId: "ges-tracker-9a02e",
+  storageBucket: "ges-tracker-9a02e.firebasestorage.app",
+  messagingSenderId: "491733959642",
+  appId: "1:491733959642:web:8783b42ed8d055783336e3"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+// ─── FIREBASE HELPERS ───
+async function fbSet(col, id, data) {
+  try { await db.collection(col).doc(id).set(data); return true; } catch(e) { console.warn('FB write failed:', e); return false; }
+}
+async function fbGet(col, id) {
+  try { const d = await db.collection(col).doc(id).get(); return d.exists ? d.data() : null; } catch(e) { return null; }
+}
+async function fbGetAll(col) {
+  try { const snap = await db.collection(col).get(); return snap.docs.map(d => ({...d.data(), _fbId: d.id})); } catch(e) { return null; }
+}
+async function fbDelete(col, id) {
+  try { await db.collection(col).doc(id).delete(); } catch(e) {}
+}
+async function fbDeleteAll(col) {
+  try {
+    const snap = await db.collection(col).get();
+    const batch = db.batch();
+    snap.docs.forEach(d => batch.delete(d.ref));
+    await batch.commit();
+  } catch(e) {}
+}
+
+// ─── CONSTANTS ───
+const MESSAGE_TYPES = [
+  {id:'first-lesson-message', label:'1. 1st Lesson Message',      icon:'📘', color:'#1565c0'},
+  {id:'first-lesson-video',   label:'2. 1st Lesson Video',        icon:'🎥', color:'#00897b'},
+  {id:'level-expectations',   label:'3. Level Expectations',      icon:'📕', color:'#e91e8c'},
+  {id:'process-1',            label:'4. Process Videos',          icon:'🔄', color:'#e65100'},
+  {id:'process-2',            label:'5. Process Videos',          icon:'🔄', color:'#e65100'},
+  {id:'process-3',            label:'6. Process Videos',          icon:'🔄', color:'#e65100'},
+  {id:'process-4',            label:'7. Process Videos',          icon:'🔄', color:'#e65100'},
+  {id:'progress-1',           label:'8. Progress',                icon:'📊', color:'#3949ab'},
+  {id:'progress-2',           label:'9. Progress',                icon:'📊', color:'#3949ab'},
+  {id:'congrats',             label:'10. Congratulations',        icon:'🎉', color:'#f9a825'},
+  {id:'announcements-1',      label:'11. Announcements',          icon:'📣', color:'#c62828'},
+  {id:'announcements-2',      label:'12. Announcements',          icon:'📣', color:'#c62828'},
+  {id:'motivation',           label:'13. Motivation',             icon:'🚀', color:'#127b14'},
+];
+
+const QC_PASSWORD = 'GES2026';
+
+let trackerData = {};    // {[msgId]: {[groupIdx]: boolean}}
+let groupNames = [];
+let qcSubmissions = [];  // array of teacher data objects
+
+// ─── PAGE ROUTING ───
+function showPage(name) {
+  if (name !== 'login' && !currentUser) { name = 'login'; }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + name);
+  if (!page) return;
+  page.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    if (b.getAttribute('onclick') && b.getAttribute('onclick').includes("'"+name+"'")) b.classList.add('active');
+  });
+  if (name === 'tracker') { buildMonthSelector(); loadMonthFromHistory(viewingMonth || new Date().toISOString().slice(0,7)); syncUserMonthsFromFB(); }
+  if (name === 'ai') { /* no init needed */ }
+  if (name === 'qc') loadQCSubmissions();
+  window.scrollTo(0,0);
+}
+
+// ─── TRACKER BUILDER ───
+function buildTrackerTable() {
+  const n = parseInt(document.getElementById('num-groups').value) || 0;
+  // (re)building the table creates fresh inputs — re-apply the lock afterwards
+  setTimeout(applyTrackerLock, 0);
+  if (!n) {
+    document.getElementById('tracker-table-section').style.display='none';
+    document.getElementById('stats-section').style.display='none';
+    document.getElementById('tracker-hint').style.display='block';
+    return;
+  }
+  document.getElementById('tracker-hint').style.display='none';
+  document.getElementById('tracker-table-section').style.display='block';
+  document.getElementById('stats-section').style.display='block';
+
+  // Group ID inputs
+  const namesRow = document.getElementById('group-names-row');
+  const namesInputs = document.getElementById('group-names-inputs');
+  namesRow.style.display = 'block';
+  namesInputs.innerHTML = '';
+  groupNames = [];
+  for (let i = 0; i < n; i++) {
+    const stored = (trackerData._groupNames || [])[i] || '';
+    groupNames.push(stored || '');
+    const div = document.createElement('div');
+    div.className = 'form-group';
+    div.innerHTML = `<label>Group ${i+1} ID <span style="color:var(--danger)">*</span></label><input type="text" value="${stored}" placeholder="Enter CRM Group ID" oninput="updateGroupName(${i},this.value)" style="font-family:monospace;letter-spacing:0.5px;">`;
+    namesInputs.appendChild(div);
+  }
+
+  renderTable(n);
+  updateStats();
+}
+
+function updateGroupName(idx, val) {
+  if (trackerLocked) { showToast(lockMessage(),'error'); return; }
+  groupNames[idx] = val || '';
+  if (!trackerData._groupNames) trackerData._groupNames = [];
+  trackerData._groupNames[idx] = val;
+  // Update table header
+  const th = document.getElementById(`th-group-${idx}`);
+  const display = val || `<span style="color:rgba(255,255,255,0.5);font-style:italic;">Group ${idx+1} ID</span>`;
+  if (th) th.innerHTML = `${display}<br><small style="font-weight:400;opacity:0.8;font-size:10px;">13 msgs</small>`;
+  autoSave();
+}
+
+function renderTable(n) {
+  const table = document.getElementById('tracker-table');
+  let html = '<thead><tr><th>Message Type</th>';
+  for (let i=0;i<n;i++) {
+    const gLabel = groupNames[i] || `<span style="opacity:0.5;font-style:italic;">Group ${i+1} ID</span>`;
+    html += `<th id="th-group-${i}">${gLabel}<br><small style="font-weight:400;opacity:0.8;font-size:10px;">13 msgs</small></th>`;
+  }
+  html += '<th>Sent</th></tr></thead><tbody>';
+
+  MESSAGE_TYPES.forEach(msg => {
+    html += `<tr><td style="border-left:4px solid ${msg.color};">${msg.icon} ${msg.label}</td>`;
+    let rowSent = 0;
+    for (let i=0;i<n;i++) {
+      const checked = (trackerData[msg.id] && trackerData[msg.id][i]) ? 'checked' : '';
+      if (checked) rowSent++;
+      html += `<td><input type="checkbox" ${checked} onchange="toggleCheck('${msg.id}',${i},this.checked)" style="accent-color:${msg.color}"></td>`;
+    }
+    html += `<td id="row-sent-${msg.id}"><strong>${rowSent}/${n}</strong></td></tr>`;
+  });
+
+  // Summary row
+  html += '<tr class="sum-row"><td><strong>✅ Total Sent</strong></td>';
+  for (let i=0;i<n;i++) {
+    let colSent = 0;
+    MESSAGE_TYPES.forEach(msg => {
+      if (trackerData[msg.id] && trackerData[msg.id][i]) colSent++;
+    });
+    html += `<td id="col-sent-${i}"><strong>${colSent}/13</strong></td>`;
+  }
+  html += '<td id="total-cell"></td></tr></tbody>';
+  table.innerHTML = html;
+  updateSummaryRow(n);
+}
+
+function toggleCheck(msgId, groupIdx, val) {
+  if (trackerLocked) { showToast(lockMessage(),'error'); renderTable(parseInt(document.getElementById('num-groups').value)||0); applyTrackerLock(); return; }
+  if (!trackerData[msgId]) trackerData[msgId] = {};
+  trackerData[msgId][groupIdx] = val;
+  updateStats();
+  autoSave();
+}
+
+function updateStats() {
+  const n = parseInt(document.getElementById('num-groups').value) || 0;
+  if (!n) return;
+
+  let sent = 0, required = n * 13;
+  MESSAGE_TYPES.forEach(msg => {
+    let rowSent = 0;
+    for (let i=0;i<n;i++) {
+      if (trackerData[msg.id] && trackerData[msg.id][i]) { sent++; rowSent++; }
+    }
+    const cell = document.getElementById(`row-sent-${msg.id}`);
+    if (cell) cell.innerHTML = `<strong style="color:${rowSent===n?'var(--ges-green)':'inherit'}">${rowSent}/${n}</strong>`;
+  });
+
+  updateSummaryRow(n);
+
+  const pct = required > 0 ? Math.round((sent/required)*100) : 0;
+  document.getElementById('pct-display').textContent = pct + '%';
+  document.getElementById('total-required').textContent = required;
+  document.getElementById('total-sent').textContent = sent;
+
+  const fill = document.getElementById('progress-fill');
+  fill.style.width = pct + '%';
+  fill.className = 'progress-bar-fill' + (pct < 69 ? ' danger' : pct < 90 ? ' warning' : '');
+
+  const badge = document.getElementById('status-badge');
+  if (pct === 100) {
+    badge.className = 'status-badge status-bonus';
+    badge.innerHTML = '🎉 BONUS +3% — Full completion!';
+  } else if (pct < 69 && sent > 0) {
+    badge.className = 'status-badge status-sanction';
+    badge.innerHTML = `⚠️ SANCTION −3% — ${pct}% completion (below 69%)`;
+  } else if (sent === 0) {
+    badge.className = 'status-badge status-neutral';
+    badge.innerHTML = '⏳ Fill in your tracker to see result';
+  } else {
+    badge.className = 'status-badge status-neutral';
+    badge.innerHTML = `📊 ${pct}% complete — keep going!`;
+  }
+
+  // Stats row
+  const statsRow = document.getElementById('stats-row');
+  statsRow.innerHTML = `
+    <div class="stat-card"><div class="stat-num">${n}</div><div class="stat-label">Groups</div></div>
+    <div class="stat-card"><div class="stat-num">${required}</div><div class="stat-label">Required Messages</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--ges-green)">${sent}</div><div class="stat-label">Sent</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:${pct>=69?'var(--ges-green)':'var(--danger)'}">${pct}%</div><div class="stat-label">Completion</div></div>
+  `;
+}
+
+function updateSummaryRow(n) {
+  for (let i=0;i<n;i++) {
+    let colSent = 0;
+    MESSAGE_TYPES.forEach(msg => {
+      if (trackerData[msg.id] && trackerData[msg.id][i]) colSent++;
+    });
+    const cell = document.getElementById(`col-sent-${i}`);
+    if (cell) cell.innerHTML = `<strong style="color:${colSent===13?'var(--ges-green)':'inherit'}">${colSent}/13</strong>`;
+  }
+}
+
+function selectAll(val) {
+  if (trackerLocked) { showToast(lockMessage(),'error'); return; }
+  const n = parseInt(document.getElementById('num-groups').value) || 0;
+  MESSAGE_TYPES.forEach(msg => {
+    trackerData[msg.id] = {};
+    for (let i=0;i<n;i++) trackerData[msg.id][i] = val;
+  });
+  renderTable(n);
+  updateStats();
+  autoSave();
+}
+
+// ─── SAVE / LOAD ───
+let saveTimer;
+function autoSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveTracker, 800);
+}
+
+async function saveTracker() {
+  if (!currentUser) return;
+  if (trackerLocked) { showToast(lockMessage(),'error'); return; }
+  const data = getTrackerSnapshot();
+  const month = viewingMonth || data.month || new Date().toISOString().slice(0,7);
+  data.month = month;
+  document.getElementById('tracker-month').value = month;   // keep everything in sync
+  // Block saving if QC has approved this month
+  const fbId = currentUser.username + '_' + month;
+  const existing = localStorage.getItem(getStorageKey(month));
+  if (existing) { try { if (JSON.parse(existing)._qcApproved) { showToast('🔒 This month has been approved by QC — no further changes allowed', 'error'); return; } } catch(e){} }
+  // Save locally
+  localStorage.setItem(getStorageKey(month), JSON.stringify(data));
+  buildMonthSelector();
+  showToast('✅ Tracker saved');
+  // Save to Firestore (background)
+  await fbSet('ges_trackers', fbId, data);
+}
+
+function getTrackerSnapshot() {
+  const fn = document.getElementById('teacher-firstname').value.trim();
+  const ln = document.getElementById('teacher-lastname').value.trim();
+  const month = document.getElementById('tracker-month').value;
+  const n = parseInt(document.getElementById('num-groups').value) || 0;
+  let sent = 0;
+  MESSAGE_TYPES.forEach(msg => {
+    for (let i=0;i<n;i++) { if(trackerData[msg.id] && trackerData[msg.id][i]) sent++; }
+  });
+  return {
+    username: currentUser ? currentUser.username : '',
+    firstName: fn,
+    lastName: ln,
+    fullName: (fn + ' ' + ln).trim(),
+    month,
+    numGroups: n,
+    groupNames: groupNames.slice(0,n),
+    messages: JSON.parse(JSON.stringify(trackerData)),
+    totalRequired: n * 13,
+    totalSent: sent,
+    completion: n > 0 ? Math.round((sent/(n*13))*100) : 0,
+    exportedAt: new Date().toISOString(),
+  };
+}
+
+function loadTrackerFromStorage() {
+  // Delegated to loadMonthFromHistory via showPage
+}
+
+// ─── SUBMIT TO QC ───
+function updateSubmitArea(d) {
+  const area = document.getElementById('submit-area');
+  if (!area) return;
+  const approved = d && d._qcApproved;
+  const submitted = d && d.submittedToQC;
+  if (approved) {
+    area.innerHTML = '<span class="chip chip-approved">🔒 Approved by QC</span>';
+  } else if (submitted) {
+    area.innerHTML = '<span class="chip chip-submitted">✅ Submitted</span>' +
+      '<button class="btn btn-sm btn-resubmit" onclick="submitToQC(true)">🔄 Resubmit</button>';
+  } else {
+    area.innerHTML = '<button class="btn btn-sm btn-submit-bright" onclick="submitToQC(false)">📤 Submit to QC</button>';
+  }
+}
+
+async function submitToQC(isResubmit) {
+  if (!currentUser) return;
+  const data = getTrackerSnapshot();
+  if (!data.fullName) { showToast('Please enter your name first','error'); return; }
+  if (!data.numGroups) { showToast('Select your number of groups first','error'); return; }
+  const month = viewingMonth || data.month || new Date().toISOString().slice(0,7);
+  data.month = month;
+  const existing = localStorage.getItem(getStorageKey(month));
+  if (existing) { try { if (JSON.parse(existing)._qcApproved) { showToast('🔒 This month has been approved by QC — no further changes allowed', 'error'); return; } } catch(e){} }
+  if (!confirm((isResubmit ? 'Resubmit' : 'Submit') + ' your ' + month + ' tracker to the QC Manager?')) return;
+  data.submittedToQC = true;
+  data.submittedAt = new Date().toISOString();
+  localStorage.setItem(getStorageKey(month), JSON.stringify(data));
+  showToast('⏳ ' + (isResubmit ? 'Resubmitting...' : 'Submitting...'));
+  const ok = await fbSet('ges_trackers', currentUser.username + '_' + month, data);
+  showToast(ok ? (isResubmit ? '🔄 Resubmitted to QC!' : '📤 Submitted to QC — thank you!') : '⚠️ Saved on this device, but cloud sync failed. Try again with internet.', ok ? 'success' : 'error');
+  updateSubmitArea(data);
+}
+
+// ─── EXPORT / IMPORT ───
+function openExportModal() {
+  const snap = getTrackerSnapshot();
+  if (!snap.fullName) { showToast('Please enter your name first','error'); return; }
+  const code = btoa(JSON.stringify(snap));
+  document.getElementById('export-code-display').textContent = code;
+  openModal('modal-export');
+}
+
+function copyExportCode() {
+  const code = document.getElementById('export-code-display').textContent;
+  navigator.clipboard.writeText(code).then(() => showToast('✅ Code copied!'));
+}
+
+function downloadExport() {
+  const snap = getTrackerSnapshot();
+  const blob = new Blob([JSON.stringify(snap,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `GES_Tracker_${snap.fullName.replace(/ /g,'_')}_${snap.month||'export'}.json`;
+  a.click();
+  showToast('⬇️ File downloaded');
+}
+
+function openImportModal() { openModal('modal-import'); }
+
+function loadImportFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('import-code-input').value = '';
+    try {
+      const d = JSON.parse(ev.target.result);
+      addQCSubmission(d);
+    } catch(err) { showToast('Invalid file','error'); }
+  };
+  reader.readAsText(file);
+}
+
+function importData() {
+  const code = document.getElementById('import-code-input').value.trim();
+  if (!code) { showToast('Paste a code or upload a file','error'); return; }
+  try {
+    const d = JSON.parse(atob(code));
+    addQCSubmission(d);
+    document.getElementById('import-code-input').value = '';
+    closeModal('modal-import');
+  } catch(e) {
+    // try raw JSON
+    try {
+      const d = JSON.parse(code);
+      addQCSubmission(d);
+      closeModal('modal-import');
+    } catch(e2) { showToast('Invalid code — please check and try again','error'); }
+  }
+}
+
+function addQCSubmission(d) {
+  const existing = qcSubmissions.findIndex(s => s.fullName === d.fullName && s.month === d.month);
+  if (existing >= 0) qcSubmissions[existing] = d;
+  else qcSubmissions.push(d);
+  saveQCSubmissions();
+  renderQCTable();
+  showToast(`✅ Imported: ${d.fullName}`);
+}
+
+function saveQCSubmissions() {
+  localStorage.setItem('ges_qc_submissions', JSON.stringify(qcSubmissions));
+  // Firestore: individual tracker docs are the source of truth, no separate QC submissions collection needed
+}
+
+async function clearAllTeacherData() {
+  if (!confirm('⚠️ This will permanently delete ALL teacher accounts, trackers, and QC data from cloud and this device. Cannot be undone. Continue?')) return;
+  if (!confirm('Are you absolutely sure? All data will be erased everywhere.')) return;
+  showToast('⏳ Deleting from cloud...');
+  await fbDeleteAll('ges_trackers');
+  await fbDeleteAll('ges_accounts');
+  const toDelete = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && (key.startsWith('ges_tracker_') || key.startsWith('ges_qc_') || key === 'ges_accounts' || key === 'ges_qc_submissions')) toDelete.push(key);
+  }
+  toDelete.forEach(k => localStorage.removeItem(k));
+  qcSubmissions = [];
+  renderQCTable();
+  showToast('✅ All data cleared from cloud and device');
+}
+
+async function loadQCSubmissions() {
+  // Show loading state
+  const tbody = document.getElementById('qc-table-body');
+  if (tbody) tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:30px;color:var(--gray-500);">⏳ Loading from cloud...</td></tr>';
+
+  // Load from Firestore (all teachers, all devices)
+  const fbDocs = await fbGetAll('ges_trackers');
+  if (fbDocs && fbDocs.length > 0) {
+    // QC sees only trackers the teacher has actually submitted
+    qcSubmissions = fbDocs.filter(d => d && d.fullName && d.submittedToQC);
+  } else {
+    // Fallback: scan localStorage (same device only)
+    qcSubmissions = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('ges_tracker_')) {
+        try {
+          const d = JSON.parse(localStorage.getItem(key));
+          if (d && d.fullName && d.submittedToQC) qcSubmissions.push(d);
+        } catch(e) {}
+      }
+    }
+  }
+  renderQCTable();
+}
+
+function clearAllQCData() {
+  if (!confirm('Clear all QC submissions? This cannot be undone.')) return;
+  qcSubmissions = [];
+  saveQCSubmissions();
+  renderQCTable();
+}
+
+// ─── QC DASHBOARD ───
+let qcUnlocked = false;
+
+function unlockQC() {
+  const pwd = document.getElementById('qc-pwd-input').value;
+  if (pwd === QC_PASSWORD) {
+    qcUnlocked = true;
+    document.getElementById('qc-password-wrap').style.display = 'none';
+    document.getElementById('qc-dashboard').style.display = 'block';
+    renderQCTable();
+    showToast('🔓 QC Dashboard unlocked');
+  } else {
+    showToast('Incorrect password','error');
+    document.getElementById('qc-pwd-input').value = '';
+  }
+}
+
+function buildQCMonthFilter() {
+  const sel = document.getElementById('qc-month-filter');
+  if (!sel) return;
+  const months = [...new Set(qcSubmissions.map(s => s.month).filter(Boolean))].sort().reverse();
+  const current = new Date().toISOString().slice(0,7);
+  const prevVal = sel.value;
+  sel.innerHTML = '<option value="all">📅 All months</option>' + months.map(m => `<option value="${m}">${m===current ? '📅 '+m+' (Current)' : '📁 '+m}</option>`).join('');
+  // Default: current month if it has data, otherwise keep previous choice / all
+  if (prevVal && [...sel.options].some(o=>o.value===prevVal)) sel.value = prevVal;
+  else if (months.includes(current)) sel.value = current;
+  else sel.value = 'all';
+}
+
+function getFilteredSubmissions() {
+  const search = (document.getElementById('qc-search')?.value||'').toLowerCase();
+  const monthSel = document.getElementById('qc-month-filter')?.value || 'all';
+  return qcSubmissions.filter(s =>
+    (s.fullName||'').toLowerCase().includes(search) &&
+    (monthSel === 'all' || s.month === monthSel)
+  );
+}
+
+function renderQCTable() {
+  if (!qcUnlocked) return;
+  buildQCMonthFilter();
+  const filtered = getFilteredSubmissions();
+
+  // Stats
+  document.getElementById('qc-total-teachers').textContent = filtered.length;
+  if (filtered.length) {
+    const avg = Math.round(filtered.reduce((a,b)=>a+(b.completion||0),0)/filtered.length);
+    document.getElementById('qc-avg-completion').textContent = avg + '%';
+  } else {
+    document.getElementById('qc-avg-completion').textContent = '—';
+  }
+  document.getElementById('qc-bonus-count').textContent = filtered.filter(s=>s.completion===100).length;
+  document.getElementById('qc-sanction-count').textContent = filtered.filter(s=>s.completion<69 && s.totalSent>0).length;
+
+  const tbody = document.getElementById('qc-table-body');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--gray-500);">📭 No submitted trackers for this period yet.<br><span style="font-size:12px;">Teachers must press "Submit to QC" before their tracker appears here.</span></td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((s,i) => {
+    const pct = s.completion || 0;
+    const pillClass = pct===100?'pct-high': pct<69?'pct-low':'pct-mid';
+    let status = '';
+    if (pct===100) status = '<span class="status-badge status-bonus" style="font-size:11px;padding:3px 10px;">+3% Bonus</span>';
+    else if (pct<69 && s.totalSent>0) status = '<span class="status-badge status-sanction" style="font-size:11px;padding:3px 10px;">−3% Sanction</span>';
+    else status = '<span class="status-badge status-neutral" style="font-size:11px;padding:3px 10px;">OK</span>';
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${s.fullName||'—'}</strong></td>
+      <td>${s.month||'—'}</td>
+      <td style="font-size:12px;max-width:160px;word-break:break-word;">${(s.groupNames&&s.groupNames.length)?s.groupNames.join(', '):(s.numGroups||0)}</td>
+      <td>${s.totalRequired||0}</td>
+      <td>${s.totalSent||0}</td>
+      <td><span class="pct-pill ${pillClass}">${pct}%</span></td>
+      <td>${status}</td>
+      <td style="white-space:nowrap;">${s._qcApproved ? '<span style="color:var(--ges-green);font-weight:700;font-size:12px;">✅ Approved</span>' : '<span style="color:#1565c0;font-weight:700;font-size:12px;">📤 Submitted</span>'}${s.submittedAt ? '<div style="font-size:10px;color:var(--gray-500);">'+new Date(s.submittedAt).toLocaleDateString()+'</div>' : ''}</td>
+      <td style="white-space:nowrap;"><button class="btn btn-outline btn-sm" onclick="viewTeacherDetail(${i})">View</button> <button class="btn btn-sm" style="background:var(--danger-light);color:var(--danger);border:1px solid var(--danger);" title="Delete this submission" onclick="deleteSubmission(${i})">🗑</button></td>
+    </tr>`;
+  }).join('');
+}
+
+let qcEditTarget = null; // currently open submission for QC editing
+
+function viewTeacherDetail(idx) {
+  const filtered = getFilteredSubmissions();
+  const s = filtered[idx];
+  if (!s) return;
+  qcEditTarget = JSON.parse(JSON.stringify(s)); // deep copy for editing
+  renderQCEditModal();
+  openModal('modal-qc-detail');
+}
+
+function renderQCEditModal() {
+  const s = qcEditTarget;
+  if (!s) return;
+  document.getElementById('modal-detail-title').textContent = s.fullName + ' — ' + (s.month||'No month');
+  const n = s.numGroups || 0;
+
+  // Recalculate live stats from qcEditTarget.messages
+  let sent = 0, required = n * 13;
+  MESSAGE_TYPES.forEach(msg => {
+    for (let i=0;i<n;i++) { if(s.messages&&s.messages[msg.id]&&s.messages[msg.id][i]) sent++; }
+  });
+  const pct = required>0 ? Math.round((sent/required)*100) : 0;
+  const pillClass = pct===100?'pct-high':pct<69?'pct-low':'pct-mid';
+
+  let h = `<div class="stats-row" style="margin-bottom:16px;" id="qc-edit-stats">
+    <div class="stat-card"><div class="stat-num">${n}</div><div class="stat-label">Groups</div></div>
+    <div class="stat-card"><div class="stat-num">${required}</div><div class="stat-label">Required</div></div>
+    <div class="stat-card"><div class="stat-num" id="qce-sent" style="color:var(--ges-green)">${sent}</div><div class="stat-label">QC Verified</div></div>
+    <div class="stat-card"><div class="stat-num" id="qce-pct"><span class="pct-pill ${pillClass}">${pct}%</span></div><div class="stat-label">Completion</div></div>
+  </div>`;
+
+  // QC correction note from previous save
+  const corrKey = 'ges_qc_correction_'+(s.username||s.fullName.replace(/ /g,'_'))+'_'+(s.month||'');
+  const prev = localStorage.getItem(corrKey);
+  if (prev) {
+    try { const pd = JSON.parse(prev); h += `<div style="background:#d5f5d6;border:1px solid #a8d8a9;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px;font-weight:600;color:var(--ges-green-dark);">✅ QC previously reviewed on ${new Date(pd.reviewedAt).toLocaleDateString()}</div>`; } catch(e){}
+  }
+
+  if (n > 0) {
+    h += '<div class="tracker-table-wrap"><table class="tracker-table" style="min-width:400px"><thead><tr><th>Message Type</th>';
+    for (let i=0;i<n;i++) h += `<th>${(s.groupNames||[])[i]||'Group '+(i+1)}</th>`;
+    h += '<th>Sent</th></tr></thead><tbody>';
+    MESSAGE_TYPES.forEach(msg => {
+      h += `<tr><td style="border-left:4px solid ${msg.color}">${msg.icon} ${msg.label}</td>`;
+      let rowSent=0;
+      for(let i=0;i<n;i++){
+        const checked = s.messages&&s.messages[msg.id]&&s.messages[msg.id][i];
+        if(checked) rowSent++;
+        h += `<td><input type="checkbox" ${checked?'checked':''} style="width:18px;height:18px;accent-color:${msg.color};cursor:pointer;" onchange="qcToggle('${msg.id}',${i},this.checked)"></td>`;
+      }
+      h += `<td id="qce-row-${msg.id}"><strong>${rowSent}/${n}</strong></td></tr>`;
+    });
+    h += '</tbody></table></div>';
+  }
+  h += '<div style="margin-top:14px;"><label style="font-size:13px;font-weight:600;color:var(--gray-700);">QC Notes (optional)</label><textarea id="qc-notes-input" style="width:100%;padding:10px;border:1.5px solid var(--gray-300);border-radius:8px;font-size:13px;margin-top:6px;min-height:70px;font-family:inherit;resize:vertical;" placeholder="Add notes about your corrections..."></textarea></div>';
+  document.getElementById('modal-detail-body').innerHTML = h;
+  // Restore previous notes
+  if (prev) { try { document.getElementById('qc-notes-input').value = JSON.parse(prev).notes || ''; } catch(e){} }
+}
+
+function qcToggle(msgId, groupIdx, val) {
+  if (!qcEditTarget.messages) qcEditTarget.messages = {};
+  if (!qcEditTarget.messages[msgId]) qcEditTarget.messages[msgId] = {};
+  qcEditTarget.messages[msgId][groupIdx] = val;
+  // Recalculate row total
+  const n = qcEditTarget.numGroups || 0;
+  let rowSent=0;
+  for(let i=0;i<n;i++) { if(qcEditTarget.messages[msgId]&&qcEditTarget.messages[msgId][i]) rowSent++; }
+  const cell = document.getElementById('qce-row-'+msgId);
+  if(cell) cell.innerHTML = '<strong>'+rowSent+'/'+n+'</strong>';
+  // Recalculate overall
+  let sent=0, required=n*13;
+  MESSAGE_TYPES.forEach(m=>{for(let i=0;i<n;i++){if(qcEditTarget.messages[m.id]&&qcEditTarget.messages[m.id][i])sent++;}});
+  const pct=required>0?Math.round((sent/required)*100):0;
+  const pillClass=pct===100?'pct-high':pct<69?'pct-low':'pct-mid';
+  const sentEl=document.getElementById('qce-sent'); if(sentEl)sentEl.textContent=sent;
+  const pctEl=document.getElementById('qce-pct'); if(pctEl)pctEl.innerHTML=`<span class="pct-pill ${pillClass}">${pct}%</span>`;
+}
+
+function resetTeacherTracker() {
+  if(!confirm('Reset ALL checkboxes for this teacher to unchecked?'))return;
+  MESSAGE_TYPES.forEach(m=>{qcEditTarget.messages[m.id]={};});
+  renderQCEditModal();
+}
+
+async function saveQCCorrection() {
+  if (!qcEditTarget) return;
+  const s = qcEditTarget;
+  const n = s.numGroups || 0;
+  const notes = document.getElementById('qc-notes-input')?.value || '';
+  // Recalculate totals
+  let sent=0;
+  MESSAGE_TYPES.forEach(m=>{for(let i=0;i<n;i++){if(qcEditTarget.messages&&qcEditTarget.messages[m.id]&&qcEditTarget.messages[m.id][i])sent++;}});
+  const pct = n>0 ? Math.round((sent/(n*13))*100) : 0;
+  const correctedData = {
+    ...qcEditTarget,
+    totalSent: sent,
+    completion: pct,
+    qcReviewed: true,
+    qcReviewedAt: new Date().toISOString(),
+    qcNotes: notes,
+  };
+
+  // Save QC correction record
+  const corrKey = 'ges_qc_correction_'+(s.username||s.fullName.replace(/ /g,'_'))+'_'+(s.month||'');
+  localStorage.setItem(corrKey, JSON.stringify({...correctedData, reviewedAt: new Date().toISOString(), notes}));
+
+  // Save back to teacher's own tracker slot so they see it immediately
+  const teacherUsername = s.username || s.fullName.replace(/ /g,'_');
+  const teacherKey = 'ges_tracker_'+teacherUsername+'_'+(s.month||'');
+  const fbId = teacherUsername+'_'+(s.month||'');
+  correctedData._qcCorrected = true;
+  correctedData._qcCorrectedAt = new Date().toISOString();
+  correctedData._qcNotes = notes;
+  localStorage.setItem(teacherKey, JSON.stringify(correctedData));
+  await fbSet('ges_trackers', fbId, correctedData);
+
+  // Update in-memory qcSubmissions
+  const existing = qcSubmissions.findIndex(sub => sub.fullName===s.fullName && sub.month===s.month);
+  if (existing>=0) qcSubmissions[existing] = correctedData;
+  saveQCSubmissions();
+  renderQCTable();
+  closeModal('modal-qc-detail');
+  showToast('✅ QC corrections saved — teacher will see changes on next login');
+}
+
+async function approveQCCorrection() {
+  if (!qcEditTarget) return;
+  if (!confirm('Approve and lock this tracker? The teacher will no longer be able to make changes to this month.')) return;
+  const s = qcEditTarget;
+  const n = s.numGroups || 0;
+  const notes = document.getElementById('qc-notes-input')?.value || '';
+  let sent = 0;
+  MESSAGE_TYPES.forEach(m => { for (let i=0;i<n;i++) { if (qcEditTarget.messages&&qcEditTarget.messages[m.id]&&qcEditTarget.messages[m.id][i]) sent++; } });
+  const pct = n>0 ? Math.round((sent/(n*13))*100) : 0;
+  const approvedData = {
+    ...qcEditTarget,
+    totalSent: sent,
+    completion: pct,
+    qcReviewed: true,
+    qcReviewedAt: new Date().toISOString(),
+    qcNotes: notes,
+    _qcCorrected: true,
+    _qcCorrectedAt: new Date().toISOString(),
+    _qcNotes: notes,
+    _qcApproved: true,
+    _qcApprovedAt: new Date().toISOString(),
+  };
+  const approvedUsername = s.username || s.fullName.replace(/ /g,'_');
+  const teacherKey = 'ges_tracker_'+approvedUsername+'_'+(s.month||'');
+  const fbId = approvedUsername+'_'+(s.month||'');
+  localStorage.setItem(teacherKey, JSON.stringify(approvedData));
+  await fbSet('ges_trackers', fbId, approvedData);
+  const corrKey = 'ges_qc_correction_'+approvedUsername+'_'+(s.month||'');
+  localStorage.setItem(corrKey, JSON.stringify({...approvedData, reviewedAt: new Date().toISOString(), notes}));
+  const existing = qcSubmissions.findIndex(sub => sub.fullName===s.fullName && sub.month===s.month);
+  if (existing>=0) qcSubmissions[existing] = approvedData;
+  saveQCSubmissions();
+  renderQCTable();
+  closeModal('modal-qc-detail');
+  showToast('✅ Tracker approved and locked for teacher');
+}
+
+function exportQCExcel() {
+  if (!window.XLSX) { showToast('⚠️ Excel library not loaded yet, try again in a moment'); return; }
+  const rows = [['Teacher Name', 'Month', 'Group ID', 'Messages Sent', 'Required', 'Score %', 'Status', 'Approved']];
+  const filtered = getFilteredSubmissions();
+  let gTotalSent = 0, gTotalReq = 0;
+  filtered.forEach(s => {
+    const n = s.numGroups || 0;
+    let teacherSent = 0;
+    // one row per group
+    for (let i = 0; i < n; i++) {
+      const groupId = (s.groupNames && s.groupNames[i]) ? s.groupNames[i] : 'Group '+(i+1);
+      let sent = 0;
+      MESSAGE_TYPES.forEach(m => { if (s.messages && s.messages[m.id] && s.messages[m.id][i]) sent++; });
+      teacherSent += sent;
+      const pct = Math.round((sent/13)*100);
+      const status = pct===100 ? '+3% Bonus' : pct<69 ? '-3% Sanction' : 'OK';
+      rows.push([s.fullName||'', s.month||'', groupId, sent, 13, pct+'%', status, s._qcApproved ? 'Yes' : 'No']);
+    }
+    // ── TOTAL row: all groups combined + final percentage ──
+    const teacherReq = n * 13;
+    const finalPct = teacherReq > 0 ? Math.round((teacherSent/teacherReq)*100) : 0;
+    const finalStatus = finalPct===100 ? '+3% Bonus' : (finalPct<69 && teacherSent>0) ? '-3% Sanction' : 'OK';
+    rows.push(['TOTAL — '+(s.fullName||''), s.month||'', 'All '+n+' groups', teacherSent, teacherReq, finalPct+'%', finalStatus, s._qcApproved ? 'Yes' : 'No']);
+    rows.push(['', '', '', '', '', '', '', '']);   // spacer between teachers
+    gTotalSent += teacherSent; gTotalReq += teacherReq;
+  });
+  // ── Grand total across all exported teachers ──
+  if (filtered.length) {
+    const gPct = gTotalReq > 0 ? Math.round((gTotalSent/gTotalReq)*100) : 0;
+    rows.push(['GES TOTAL ('+filtered.length+' teachers)', '', '', gTotalSent, gTotalReq, gPct+'%', '', '']);
+  }
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [28,12,18,16,16,12,16,12].map(w=>({wch:w}));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'GES Tracker Results');
+  const monthSel = document.getElementById('qc-month-filter')?.value || 'all';
+  const label = monthSel === 'all' ? new Date().toISOString().slice(0,7) : monthSel;
+  XLSX.writeFile(wb, `GES_Tracker_Results_${label}.xlsx`);
+}
+
+// ─── QC: DELETE A SINGLE SUBMISSION ───
+async function deleteSubmission(idx) {
+  const filtered = getFilteredSubmissions();
+  const s = filtered[idx];
+  if (!s) return;
+  if (!confirm('Delete the ' + (s.month||'') + ' tracker of ' + (s.fullName||'this teacher') + '? This removes it from the cloud and cannot be undone.')) return;
+  const uname = s.username || (s.fullName||'').replace(/ /g,'_');
+  const docId = s._fbId || (uname + '_' + (s.month||''));
+  await fbDelete('ges_trackers', docId);
+  localStorage.removeItem('ges_tracker_' + uname + '_' + (s.month||''));
+  localStorage.removeItem('ges_qc_correction_' + uname + '_' + (s.month||''));
+  qcSubmissions = qcSubmissions.filter(sub => !(sub.fullName===s.fullName && sub.month===s.month));
+  saveQCSubmissions();
+  renderQCTable();
+  showToast('🗑 Deleted: ' + s.fullName + ' — ' + (s.month||''));
+}
+
+// ─── QC: USER MANAGEMENT ───
+let qcUsersCache = [];
+
+async function openUsersModal() {
+  openModal('modal-users');
+  const body = document.getElementById('users-table-body');
+  body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--gray-500);">⏳ Loading users from cloud...</td></tr>';
+  let users = await fbGetAll('ges_accounts');
+  if (!users || !users.length) users = getAccounts();
+  qcUsersCache = (users||[]).filter(u=>u&&u.username).sort((a,b)=>(a.username||'').localeCompare(b.username||''));
+  renderUsersTable();
+}
+
+function renderUsersTable() {
+  const body = document.getElementById('users-table-body');
+  if (!qcUsersCache.length) { body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--gray-500);">No user accounts yet.</td></tr>'; return; }
+  body.innerHTML = qcUsersCache.map((u,i)=>`<tr>
+    <td>${i+1}</td>
+    <td><strong>${u.fullName||((u.firstName||'')+' '+(u.lastName||''))}</strong></td>
+    <td style="font-family:monospace;">${u.displayUsername||u.username}</td>
+    <td style="font-family:monospace;">${u.password||'—'}</td>
+    <td><button class="btn btn-sm" style="background:var(--danger-light);color:var(--danger);border:1px solid var(--danger);" onclick="qcDeleteUser('${u.username}')">🗑 Delete</button></td>
+  </tr>`).join('');
+}
+
+function updateNewUserPwd() {
+  const fn=document.getElementById('newuser-fn').value, ln=document.getElementById('newuser-ln').value;
+  document.getElementById('newuser-pwd').value = (fn.trim()&&ln.trim()) ? makePassword(fn,ln) : '';
+}
+async function qcAddUser() {
+  const fn = document.getElementById('newuser-fn').value.trim();
+  const ln = document.getElementById('newuser-ln').value.trim();
+  let pwd = document.getElementById('newuser-pwd').value.trim();
+  if (!fn || !ln) { showToast('Fill first name and surname','error'); return; }
+  if (!pwd) pwd = makePassword(fn, ln);
+  const displayUsername = makeUsername(fn, ln);
+  const username = displayUsername.toLowerCase();
+  if (qcUsersCache.find(u=>u.username===username)) { showToast('An account for '+displayUsername+' already exists','error'); return; }
+  const user = {username, displayUsername, password:pwd, firstName:fn, lastName:ln, fullName:fn+' '+ln, createdAt:new Date().toISOString(), createdByQC:true};
+  showToast('⏳ Creating user...');
+  await fbSet('ges_accounts', username, user);
+  const accounts = getAccounts(); accounts.push(user); saveAccountsLocal(accounts);
+  qcUsersCache.push(user); qcUsersCache.sort((a,b)=>(a.username||'').localeCompare(b.username||''));
+  renderUsersTable();
+  document.getElementById('newuser-fn').value=''; document.getElementById('newuser-ln').value=''; document.getElementById('newuser-pwd').value='';
+  showToast('✅ User created — login: '+displayUsername);
+}
+
+async function qcDeleteUser(username) {
+  const u = qcUsersCache.find(x=>x.username===username);
+  if (!u) return;
+  if (!confirm('Delete account "'+(u.displayUsername||username)+'"? Their saved trackers stay, but they will not be able to log in.')) return;
+  await fbDelete('ges_accounts', username);
+  saveAccountsLocal(getAccounts().filter(a=>a.username!==username));
+  qcUsersCache = qcUsersCache.filter(x=>x.username!==username);
+  renderUsersTable();
+  showToast('🗑 Account deleted: '+(u.displayUsername||username));
+}
+
+// ─── QC: GRAPH EXPORT (bar chart of completion % per teacher, sorted ascending) ───
+let graphChart = null;
+
+function openGraphModal() {
+  const filtered = getFilteredSubmissions();
+  if (!filtered.length) { showToast('No data for the selected month','error'); return; }
+  openModal('modal-graph');
+  const monthSel = document.getElementById('qc-month-filter')?.value || 'all';
+  document.getElementById('graph-modal-title').textContent = '📈 Completion by Teacher — ' + (monthSel==='all' ? 'All months' : monthSel);
+  const sorted = [...filtered].sort((a,b)=>(a.completion||0)-(b.completion||0));
+  const labels = sorted.map(s=>s.fullName||'—');
+  const data = sorted.map(s=>s.completion||0);
+  const canvas = document.getElementById('graph-canvas');
+  // Make the chart wide enough for many teachers
+  canvas.parentElement.style.width = Math.max(700, labels.length*28) + 'px';
+  if (graphChart) graphChart.destroy();
+  graphChart = new Chart(canvas, {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'Completion %', data, backgroundColor: '#4e7fe0', barPercentage: 0.55 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { min: 0, max: 120, ticks: { callback: v => v + '%' }, grid: { color: '#e8e8e8' } },
+        x: { ticks: { autoSkip: false, maxRotation: 90, minRotation: 90, font: { size: 10 } }, grid: { display: false } }
+      }
+    }
+  });
+}
+
+function downloadGraphPNG() {
+  if (!graphChart) return;
+  // white background for the exported image
+  const srcCanvas = graphChart.canvas;
+  const out = document.createElement('canvas');
+  out.width = srcCanvas.width; out.height = srcCanvas.height;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,out.width,out.height);
+  ctx.drawImage(srcCanvas,0,0);
+  const a = document.createElement('a');
+  const monthSel = document.getElementById('qc-month-filter')?.value || 'all';
+  a.download = 'GES_Completion_Graph_' + (monthSel==='all' ? 'all_months' : monthSel) + '.png';
+  a.href = out.toDataURL('image/png');
+  a.click();
+  showToast('⬇️ Graph downloaded');
+}
+
+// ─── QC: ANALYSIS (per-teacher progress + GES overall vs previous months) ───
+let analysisChart = null;
+
+function openAnalysisModal() {
+  if (!qcSubmissions.length) { showToast('No data yet','error'); return; }
+  openModal('modal-analysis');
+  const sel = document.getElementById('analysis-subject');
+  const teachers = [...new Set(qcSubmissions.map(s=>s.fullName).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="__ges__">🏫 GES Overall — average by month</option>' +
+    teachers.map(t=>`<option value="${t.replace(/"/g,'&quot;')}">👩‍🏫 ${t}</option>`).join('');
+  renderAnalysisChart();
+}
+
+function renderAnalysisChart() {
+  const subject = document.getElementById('analysis-subject').value;
+  const months = [...new Set(qcSubmissions.map(s=>s.month).filter(Boolean))].sort();
+  let labels, data, title, color;
+  if (subject === '__ges__') {
+    labels = months;
+    data = months.map(m => {
+      const subs = qcSubmissions.filter(s=>s.month===m);
+      return subs.length ? Math.round(subs.reduce((a,b)=>a+(b.completion||0),0)/subs.length) : 0;
+    });
+    title = 'GES average completion by month';
+    color = '#127b14';
+    document.getElementById('analysis-summary').innerHTML = months.map((m,i)=>{
+      const prev = i>0 ? data[i]-data[i-1] : null;
+      const arrow = prev===null ? '' : prev>0 ? ` <span style="color:var(--ges-green);font-weight:700;">▲ +${prev}%</span>` : prev<0 ? ` <span style="color:var(--danger);font-weight:700;">▼ ${prev}%</span>` : ' <span style="color:var(--gray-500);">＝</span>';
+      const count = qcSubmissions.filter(s=>s.month===m).length;
+      return `<span style="display:inline-block;background:#f0f9f0;border:1px solid var(--gray-200);border-radius:8px;padding:6px 12px;margin:3px;font-size:13px;"><strong>${m}</strong>: ${data[i]}% (${count} teachers)${arrow}</span>`;
+    }).join('');
+  } else {
+    const subs = qcSubmissions.filter(s=>s.fullName===subject).sort((a,b)=>(a.month||'').localeCompare(b.month||''));
+    labels = subs.map(s=>s.month||'—');
+    data = subs.map(s=>s.completion||0);
+    title = subject + ' — completion by month';
+    color = '#1565c0';
+    document.getElementById('analysis-summary').innerHTML = subs.map((s,i)=>{
+      const prev = i>0 ? (s.completion||0)-(subs[i-1].completion||0) : null;
+      const arrow = prev===null ? '' : prev>0 ? ` <span style="color:var(--ges-green);font-weight:700;">▲ +${prev}%</span>` : prev<0 ? ` <span style="color:var(--danger);font-weight:700;">▼ ${prev}%</span>` : ' <span style="color:var(--gray-500);">＝</span>';
+      return `<span style="display:inline-block;background:#eef4fd;border:1px solid var(--gray-200);border-radius:8px;padding:6px 12px;margin:3px;font-size:13px;"><strong>${s.month}</strong>: ${s.completion||0}% — ${s.totalSent||0}/${s.totalRequired||0} msgs${arrow}</span>`;
+    }).join('');
+  }
+  const canvas = document.getElementById('analysis-canvas');
+  if (analysisChart) analysisChart.destroy();
+  analysisChart = new Chart(canvas, {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'Completion %', data, backgroundColor: color, barPercentage: 0.45, borderRadius: 4 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      plugins: { legend: { display: false }, title: { display: true, text: title, font: { size: 14, weight: 'bold' } } },
+      scales: { y: { min: 0, max: 120, ticks: { callback: v => v + '%' } }, x: { grid: { display: false } } }
+    }
+  });
+}
+
+function downloadAnalysisPNG() {
+  if (!analysisChart) return;
+  const srcCanvas = analysisChart.canvas;
+  const out = document.createElement('canvas');
+  out.width = srcCanvas.width; out.height = srcCanvas.height;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,out.width,out.height);
+  ctx.drawImage(srcCanvas,0,0);
+  const a = document.createElement('a');
+  a.download = 'GES_Analysis.png';
+  a.href = out.toDataURL('image/png');
+  a.click();
+  showToast('⬇️ Chart downloaded');
+}
+
+// ─── AI MESSAGE GENERATOR ───
+const MESSAGE_TEMPLATES = {
+
+  'first-lesson-message': {
+    gen: (program,group,note,noteRU,noteKK) => `📘 *1-сабақ хабарламасы | 1-е сообщение урока*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `Добро пожаловать в группу${group?' '+group:''}! 👋\n` +
+      `Меня зовут ваш преподаватель GES English. Рад(а) начать этот путь вместе с вами! 🌟\n` +
+      `В этой группе я буду делиться:\n📌 Напоминаниями об уроках\n📌 Учебными материалами\n📌 Обновлениями по прогрессу\n📌 Важными объявлениями\n` +
+      `${(noteRU||note)?'\n'+(noteRU||note)+'\n':''}\n` +
+      `Программа: *${program}* | Давайте сделаем этот месяц продуктивным! 💛\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `Топқа қош келдіңіздер${group?' '+group:''}! 👋\n` +
+      `Менің атым — сіздің GES English мұғаліміңіз. Бірге осы жолды бастағаныма өте қуаныштымын! 🌟\n` +
+      `Бұл топта мен мыналармен бөлісемін:\n📌 Сабақ еске салуы\n📌 Оқу материалдары\n📌 Үлгерім жаңартулары\n📌 Маңызды хабарландырулар\n` +
+      `${(noteKK||note)?'\n'+(noteKK||note)+'\n':''}\n` +
+      `Бағдарлама: *${program}* | Осы айды тиімді өткізейік! 💛`,
+  },
+
+  'first-lesson-video': {
+    gen: (program,group,note,noteRU,noteKK) => `🎥 *1-сабақ бейнесі | Видео 1-го урока*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `Привет${group?', '+group:''}! 🎥\n` +
+      `Видео первого урока уже готово! Обязательно посмотрите его перед нашим первым занятием — в нём вы найдёте всё, что нужно знать для старта.\n` +
+      `${(noteRU||note)?'\n🔗 '+(noteRU||note)+'\n':''}\n` +
+      `Программа: *${program}* | До встречи! 🚀\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `Сәлем${group?', '+group:''}! 🎥\n` +
+      `Бірінші сабақтың бейнесі дайын! Бірінші сабаққа дейін міндетті түрде қараңыз — онда бастауға қажет барлық ақпарат бар.\n` +
+      `${(noteKK||note)?'\n🔗 '+(noteKK||note)+'\n':''}\n` +
+      `Бағдарлама: *${program}* | Кездескенше! 🚀`,
+  },
+
+  'level-expectations': {
+    gen: (program,group,note,noteRU,noteKK) => `📕 *Бағдарлама күтулері | Ожидания программы — ${program}*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `Привет${group?', '+group:''}! 📕\n` +
+      `Давайте разберёмся, что вас ждёт в программе *${program}*:\n` +
+      `${(noteRU||note)||'✅ Расширение активного словарного запаса\n✅ Уверенная речь и коммуникация\n✅ Точность грамматических структур\n✅ Развитие навыков аудирования и чтения'}\n` +
+      `\nЭти цели — наш совместный ориентир на этот месяц! 💪\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `Сәлем${group?', '+group:''}! 📕\n` +
+      `*${program}* бағдарламасында не күтетіндігімізді анықтайық:\n` +
+      `${(noteKK||note)||'✅ Белсенді сөздік қорды кеңейту\n✅ Сенімді сөйлеу және қарым-қатынас\n✅ Грамматикалық құрылымдардың дәлдігі\n✅ Тыңдалым және оқу дағдыларын дамыту'}\n` +
+      `\nБұл мақсаттар — осы айға арналған бірлескен бағдарымыз! 💪`,
+  },
+
+  'process-1': {
+    gen: (program,group,note,noteRU,noteKK) => `🔄 *Процесс бейнесі | Видео процесса — №1*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `Привет${group?', '+group:''}! 🔄\n` +
+      `${(noteRU||note)||'Продолжаем работать по плану! Следите за нашим учебным процессом и не пропускайте материалы — каждый шаг важен для вашего прогресса.'}\n` +
+      `\nПрограмма: *${program}* | Продолжайте в том же духе! 💪\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `Сәлем${group?', '+group:''}! 🔄\n` +
+      `${(noteKK||note)||'Жоспарға сай жұмысты жалғастырудамыз! Оқу процесімізді қадағалаңыз және материалдарды жіберіп алмаңыз — әр қадам үлгіріміңіз үшін маңызды.'}\n` +
+      `\nБағдарлама: *${program}* | Осылай жалғастырыңыз! 💪`,
+  },
+
+  'process-2': {
+    gen: (program,group,note,noteRU,noteKK) => `🔄 *Процесс бейнесі | Видео процесса — №2*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `Привет${group?', '+group:''}! 🔄\n` +
+      `${(noteRU||note)||'Мы в середине пути! Самое время повторить пройденное, заполнить пробелы и сосредоточиться на слабых местах. Регулярная практика — ключ к успеху!'}\n` +
+      `\nПрограмма: *${program}* | Не останавливайтесь! 🚀\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `Сәлем${group?', '+group:''}! 🔄\n` +
+      `${(noteKK||note)||'Біз жолдың ортасындамыз! Өтілгенді қайталап, олқылықтарды толтырып, әлсіз жерлерге назар аударатын кез! Тұрақты жаттығу — табыстың кілті!'}\n` +
+      `\nБағдарлама: *${program}* | Тоқтамаңыз! 🚀`,
+  },
+
+  'process-3': {
+    gen: (program,group,note,noteRU,noteKK) => `🔄 *Процесс бейнесі | Видео процесса — №3*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `Привет${group?', '+group:''}! 🔄\n` +
+      `${(noteRU||note)||'Напоминаю: стабильность важнее скорости. Занимайтесь каждый день, пусть и понемногу — и результат не заставит себя ждать!'}\n` +
+      `\nПрограмма: *${program}* | Вы справляетесь! ✅\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `Сәлем${group?', '+group:''}! 🔄\n` +
+      `${(noteKK||note)||'Еске саламын: тұрақтылық жылдамдықтан маңызды. Күнде аздап болса да айналысыңыз — нәтиже өзін күттірмейді!'}\n` +
+      `\nБағдарлама: *${program}* | Сіздер шыдайсыздар! ✅`,
+  },
+
+  'process-4': {
+    gen: (program,group,note,noteRU,noteKK) => `🔄 *Процесс бейнесі | Видео процесса — №4*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `Привет${group?', '+group:''}! 🔄\n` +
+      `${(noteRU||note)||'Финишная прямая! Повторите весь материал, уделите внимание сложным темам и приходите на занятие подготовленными. Вы уже на финише!'}\n` +
+      `\nПрограмма: *${program}* | Завершайте сильно! 🏁\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `Сәлем${group?', '+group:''}! 🔄\n` +
+      `${(noteKK||note)||'Финишке жеттік! Барлық материалды қайталаңыз, күрделі тақырыптарға назар аударыңыз және сабаққа дайын келіңіз. Сіздер финишке жақынсыздар!'}\n` +
+      `\nБағдарлама: *${program}* | Күшті аяқтаңыз! 🏁`,
+  },
+
+  'progress-1': {
+    gen: (program,group,note,noteRU,noteKK) => `📊 *Үлгерім | Прогресс — №1*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `Привет${group?', '+group:''}! 📊\n` +
+      `${(noteRU||note)||'Хочу отметить ваш прогресс! Я вижу реальные улучшения в уверенности и использовании языка. Ваши усилия дают результат — продолжайте!'}\n` +
+      `\nПрограмма: *${program}* | Я горжусь каждым из вас! 🌟\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `Сәлем${group?', '+group:''}! 📊\n` +
+      `${(noteKK||note)||'Үлгіріміңізді атап өткім келеді! Сенімділік пен тіл қолданыста нақты жетістіктерді көріп отырмын. Жасалған еңбек нәтиже беруде — жалғастырыңыз!'}\n` +
+      `\nБағдарлама: *${program}* | Әрқайсыларыңызды мақтан тұтамын! 🌟`,
+  },
+
+  'progress-2': {
+    gen: (program,group,note,noteRU,noteKK) => `📊 *Үлгерім | Прогресс — №2*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `Привет${group?', '+group:''}! 📊\n` +
+      `${(noteRU||note)||'Второй отчёт о прогрессе! Те, кто регулярно посещает занятия и выполняет задания, показывают заметный рост. Ваш английский становится лучше — даже когда вы этого не замечаете!'}\n` +
+      `\nПрограмма: *${program}* | Верьте в свой прогресс! 📈\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `Сәлем${group?', '+group:''}! 📊\n` +
+      `${(noteKK||note)||'Екінші үлгерім есебі! Сабаққа үнемі қатысып, тапсырмаларын орындайтындар айқын өсім көрсетуде. Ағылшын тіліңіз жақсарып жатыр — тіпті байқамасаңыз да!'}\n` +
+      `\nБағдарлама: *${program}* | Үлгіріміңізге сеніңіз! 📈`,
+  },
+
+  'congrats': {
+    gen: (program,group,note,noteRU,noteKK) => `🎉 *Құттықтаймыз! | Поздравляем!*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `${group?group+', п':' П'}оздравляю всех! 🎉🏆\n` +
+      `${(noteRU||note)||'Вы проделали огромную работу в этом месяце — и это видно! Каждый из вас приложил усилия, проявил терпение и добился результата. Я искренне горжусь этой группой!'}\n` +
+      `\nПрограмма: *${program}* | Вы заслуживаете этого! 🌟\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `${group?group+', б':' Б'}арлығыңызды құттықтаймын! 🎉🏆\n` +
+      `${(noteKK||note)||'Бұл айда үлкен жұмыс жасадыңыздар — және ол байқалады! Әрқайсыңыз күш салдыңыз, шыдамдылық көрсеттіңіз және нәтижеге жеттіңіз. Бұл топты шын мәнінде мақтан тұтамын!'}\n` +
+      `\nБағдарлама: *${program}* | Сіздер осыған лайықсыздар! 🌟`,
+  },
+
+  'announcements-1': {
+    gen: (program,group,note,noteRU,noteKK) => `📣 *Хабарландыру | Объявление*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `Важная информация для группы${group?' '+group:''}! 📣\n` +
+      `${(noteRU||note)||'[Введите текст объявления здесь]\n\nПожалуйста, прочитайте внимательно и свяжитесь со мной, если есть вопросы.'}\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `${group?group+' т':'Т'}обы үшін маңызды ақпарат! 📣\n` +
+      `${(noteKK||note)||'[Хабарландыру мәтінін осында енгізіңіз]\n\nМұқият оқыңыз, сұрақтарыңыз болса маған хабарласыңыз.'}`,
+  },
+
+  'announcements-2': {
+    gen: (program,group,note,noteRU,noteKK) => `📣 *Хабарландыру | Объявление — №2*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `Ещё одно важное обновление для группы${group?' '+group:''}! 📣\n` +
+      `${(noteRU||note)||'[Введите текст объявления здесь]\n\nУбедитесь, что вы видели все последние сообщения в группе.'}\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `${group?group+' т':'Т'}обы үшін тағы бір маңызды жаңарту! 📣\n` +
+      `${(noteKK||note)||'[Хабарландыру мәтінін осында енгізіңіз]\n\nТоптағы соңғы хабарламалардың барлығын көргеніңізге көз жеткізіңіз.'}`,
+  },
+
+  'motivation': {
+    gen: (program,group,note,noteRU,noteKK) => `🚀 *Мотивация | Мотивация*\n\n` +
+      `*🇷🇺 Русский:*\n` +
+      `${group?group+', х':'Х'}очу напомнить вам кое-что важное! 🚀\n` +
+      `${(noteRU||note)||'Вы уже сделали главное — начали. Каждый урок, каждое сообщение, каждая попытка — это вклад в вашу версию себя, которая говорит по-английски свободно. Не сдавайтесь!'}\n` +
+      `\n*«Секрет успеха — в постоянстве цели.»*\n` +
+      `\nПрограмма: *${program}* | Я верю в вас! 💛\n\n` +
+      `━━━━━━━━━━━━━━━━━━━━\n\n` +
+      `*🇰🇿 Қазақша:*\n` +
+      `${group?group+', с':'С'}іздерге маңызды бір нәрсені еске саламын! 🚀\n` +
+      `${(noteKK||note)||'Сіздер ең маңыздысын жасадыңыздар — бастадыңыздар. Әр сабақ, әр хабарлама, әр әрекет — ағылшын тілінде еркін сөйлейтін өзіңіздің нұсқаңызға қосқан үлес. Берілмеңіз!'}\n` +
+      `\n*«Табыстың сыры — мақсатқа жетудегі тұрақтылықта.»*\n` +
+      `\nБағдарлама: *${program}* | Сіздерге сенемін! 💛`,
+  },
+
+};
+
+async function translateText(text, targetLang) {
+  if (!text) return '';
+  try {
+    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${targetLang}`);
+    const d = await r.json();
+    return d.responseStatus === 200 ? d.responseData.translatedText : text;
+  } catch(e) { return text; }
+}
+
+async function generateMessage() {
+  const type = document.getElementById('ai-msg-type').value;
+  const program = document.getElementById('ai-level').value;
+  const group = document.getElementById('ai-group-name').value.trim();
+  const noteRaw = document.getElementById('ai-custom-note').value.trim();
+  const baseType = type.replace(/-[0-9]+$/, '');
+  const templates = MESSAGE_TEMPLATES[type] || MESSAGE_TEMPLATES[baseType];
+  if (!templates || !templates.gen) { document.getElementById('ai-output').value = 'Template not found.'; return; }
+
+  const btn = document.querySelector('[onclick="generateMessage()"]');
+  if (btn) { btn.textContent = '⏳ Generating...'; btn.disabled = true; }
+
+  let noteRU = noteRaw, noteKK = noteRaw;
+  if (noteRaw) {
+    [noteRU, noteKK] = await Promise.all([translateText(noteRaw, 'ru'), translateText(noteRaw, 'kk')]);
+  }
+
+  if (btn) { btn.textContent = '✨ Generate Message'; btn.disabled = false; }
+  document.getElementById('ai-output').value = templates.gen(program, group, noteRaw, noteRU, noteKK);
+  showToast('✨ Сообщение сгенерировано | Хабарлама жасалды');
+}
+
+function clearAI() {
+  document.getElementById('ai-output').value = '';
+  document.getElementById('ai-custom-note').value = '';
+}
+
+function copyMessage() {
+  const msg = document.getElementById('ai-output').value;
+  if (!msg) { showToast('No message to copy','error'); return; }
+  navigator.clipboard.writeText(msg).then(() => showToast('📋 Message copied!'));
+}
+
+function improveFormal() {
+  const msg = document.getElementById('ai-output').value.trim();
+  if (!msg) return;
+  // Simple transformation: remove exclamation marks, add formal phrases
+  let improved = msg
+    .replace(/Hey |Hi |Hello |👋/g, 'Dear Students, ')
+    .replace(/!/g,'.')
+    .replace(/🔥|💥|🚀|⚡/g,'')
+    .replace(/  +/g,' ')
+    .trim();
+  document.getElementById('ai-output').value = improved;
+  showToast('🎩 Made more formal');
+}
+
+function improveFriendly() {
+  const msg = document.getElementById('ai-output').value.trim();
+  if (!msg) return;
+  let improved = 'Hi everyone! 👋\n\n' + msg + '\n\nHave a great day! 😊';
+  document.getElementById('ai-output').value = improved;
+  showToast('😊 Made more friendly');
+}
+
+function makeShorter() {
+  const msg = document.getElementById('ai-output').value.trim();
+  if (!msg) return;
+  const sentences = msg.split(/[.!?]\s+/).filter(s=>s.length>10);
+  const short = sentences.slice(0, Math.min(3, sentences.length)).join('. ') + '.';
+  document.getElementById('ai-output').value = short;
+  showToast('✂️ Shortened');
+}
+
+function addEmoji() {
+  const msg = document.getElementById('ai-output').value.trim();
+  if (!msg) return;
+  const emojis = ['🌟','💡','📚','✅','💪','🎯','🏆','😊','🚀','✨'];
+  const lines = msg.split('\n');
+  const enhanced = lines.map((line,i) => {
+    if (i < emojis.length && line.trim() && !line.includes('•') && i % 2 === 0) {
+      return line + ' ' + emojis[i];
+    }
+    return line;
+  }).join('\n');
+  document.getElementById('ai-output').value = enhanced;
+  showToast('😄 Emojis added');
+}
+
+function buildTemplateLibrary() {
+  const container = document.getElementById('template-library');
+  if (container.children.length > 0) return; // already built
+  MESSAGE_TYPES.forEach(msg => {
+    const div = document.createElement('div');
+    div.style.cssText = 'background:#f8fdf8;border:1.5px solid var(--gray-200);border-radius:10px;padding:14px;cursor:pointer;transition:all 0.2s;';
+    div.onmouseover = () => div.style.borderColor='var(--ges-green)';
+    div.onmouseout = () => div.style.borderColor='var(--gray-200)';
+    div.innerHTML = `<div style="font-size:20px;margin-bottom:6px;">${msg.icon}</div><div style="font-size:13px;font-weight:700;color:var(--ges-green-dark);">${msg.label}</div><div style="font-size:11px;color:var(--gray-500);margin-top:4px;">Click to load template</div>`;
+    div.onclick = () => {
+      document.getElementById('ai-msg-type').value = msg.id;
+      generateMessage();
+      showToast(`Loaded: ${msg.label}`);
+    };
+    container.appendChild(div);
+  });
+}
+
+// ─── MODAL HELPERS ───
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ─── TOAST ───
+let toastTimer;
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type==='error'?' error':'');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ACCOUNT SYSTEM
+// ═══════════════════════════════════════════════════════════════
+let currentUser = null;
+
+function getAccounts() { try { return JSON.parse(localStorage.getItem('ges_accounts') || '[]'); } catch(e){ return []; } }
+async function saveAccountToFB(user) { await fbSet('ges_accounts', user.username, user); }
+function saveAccountsLocal(arr) { localStorage.setItem('ges_accounts', JSON.stringify(arr)); }
+
+function switchAuthTab(tab) {
+  document.getElementById('auth-login-fields').style.display = tab==='login' ? 'block' : 'none';
+  document.getElementById('auth-register-fields').style.display = tab==='register' ? 'block' : 'none';
+  const tl=document.getElementById('tab-login'), tr=document.getElementById('tab-register');
+  tl.style.background=tab==='login'?'var(--ges-green)':'transparent'; tl.style.color=tab==='login'?'#fff':'var(--gray-500)';
+  tr.style.background=tab==='register'?'var(--ges-green)':'transparent'; tr.style.color=tab==='register'?'#fff':'var(--gray-500)';
+}
+
+function makeUsername(fn, ln) {
+  const clean = s => s.trim().replace(/\s+/g,'');
+  const cap = s => s ? s.charAt(0).toUpperCase()+s.slice(1) : s;
+  return cap(clean(fn)) + '_' + cap(clean(ln));
+}
+function normalizeUsername(u) {
+  return (u||'').trim().replace(/\s+/g,'_').toLowerCase();
+}
+function makePassword(fn, ln) {
+  return (fn + ln).toLowerCase().replace(/\s+/g,'');
+}
+function togglePwd(id, btn) {
+  const i = document.getElementById(id);
+  i.type = i.type === 'password' ? 'text' : 'password';
+  btn.textContent = i.type === 'password' ? '👁' : '🙈';
+  btn.title = i.type === 'password' ? 'Show password' : 'Hide password';
+}
+function updateRegPreview() {
+  const fn=document.getElementById('reg-firstname').value, ln=document.getElementById('reg-lastname').value;
+  const ok = fn.trim() && ln.trim();
+  const u=document.getElementById('reg-username-preview'), p=document.getElementById('reg-password-preview');
+  if(u) u.textContent = ok ? makeUsername(fn,ln) : '—';
+  if(p) p.textContent = ok ? makePassword(fn,ln) : '—';
+}
+async function doLogin() {
+  const username=normalizeUsername(document.getElementById('login-username').value);
+  const password=document.getElementById('login-password').value;
+  if(!username||!password){showToast('Enter username and password','error');return;}
+  showToast('⏳ Signing in...');
+  // Try Firestore first, fallback to localStorage
+  let user = await fbGet('ges_accounts', username);
+  if (!user) {
+    const accounts = getAccounts();
+    user = accounts.find(a=>a.username===username) || null;
+  }
+  if(!user||user.password!==password){showToast('Incorrect username or password','error');return;}
+  // Cache locally
+  const accounts = getAccounts();
+  if (!accounts.find(a=>a.username===username)) { accounts.push(user); saveAccountsLocal(accounts); }
+  setCurrentUser(user); showToast('Welcome, '+user.firstName+'! 👋'); showPage('landing');
+}
+
+async function doRegister() {
+  const fn=document.getElementById('reg-firstname').value.trim();
+  const ln=document.getElementById('reg-lastname').value.trim();
+  if(!fn||!ln){showToast('Please enter your first name and surname','error');return;}
+  const displayUsername = makeUsername(fn, ln);           // Name_Surname
+  const username = displayUsername.toLowerCase();          // stored / doc id
+  const password = makePassword(fn, ln);                   // namesurname
+  showToast('⏳ Creating account...');
+  // Check Firestore for taken username
+  const existing = await fbGet('ges_accounts', username);
+  if(existing){showToast('An account for '+displayUsername+' already exists','error');return;}
+  // Also check local
+  const accounts=getAccounts();
+  if(accounts.find(a=>a.username===username)){showToast('An account for '+displayUsername+' already exists','error');return;}
+  const user={username,displayUsername,password,firstName:fn,lastName:ln,fullName:fn+' '+ln,createdAt:new Date().toISOString()};
+  accounts.push(user); saveAccountsLocal(accounts);
+  await saveAccountToFB(user);
+  setCurrentUser(user);
+  showToast('🎉 Account created! Login: '+displayUsername+' · Password: '+password); showPage('landing');
+}
+
+function setCurrentUser(user) {
+  currentUser=user;
+  sessionStorage.setItem('ges_current_user',JSON.stringify(user));
+  document.getElementById('main-nav').style.display='flex';
+  document.getElementById('user-nav').style.display='flex';
+  document.getElementById('user-badge').textContent='👤 '+user.fullName;
+  const hello=document.getElementById('landing-hello');
+  if(hello) hello.textContent='Welcome back, '+user.firstName+'! 👋';
+}
+
+function logoutUser() {
+  if(!confirm('Log out?'))return;
+  currentUser=null; sessionStorage.removeItem('ges_current_user');
+  trackerData={}; groupNames=[];
+  document.getElementById('main-nav').style.display='none';
+  document.getElementById('user-nav').style.display='none';
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-login').classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MONTH HISTORY
+// ═══════════════════════════════════════════════════════════════
+let viewingMonth = null;
+
+function getStorageKey(month) { return 'ges_tracker_'+currentUser.username+'_'+month; }
+
+function getUserMonths() {
+  if(!currentUser)return[];
+  const prefix='ges_tracker_'+currentUser.username+'_';
+  const months=[];
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(prefix))months.push(k.replace(prefix,''));}
+  return months.sort().reverse();
+}
+async function syncUserMonthsFromFB() {
+  if(!currentUser) return;
+  try {
+    const snap = await db.collection('ges_trackers').where('username','==',currentUser.username).get();
+    snap.docs.forEach(d => {
+      const data = d.data();
+      if (data.month) localStorage.setItem(getStorageKey(data.month), JSON.stringify(data));
+    });
+    buildMonthSelector();
+  } catch(e) {}
+}
+
+function buildMonthSelector() {
+  const sel=document.getElementById('history-month-select');
+  if(!sel||!currentUser)return;
+  const current=new Date().toISOString().slice(0,7);
+  const saved=getUserMonths();
+  if(!saved.includes(current))saved.push(current);
+  if(viewingMonth && !saved.includes(viewingMonth))saved.push(viewingMonth);
+  saved.sort().reverse();
+  sel.innerHTML=saved.map(m=>`<option value="${m}">${m===current?'📅 '+m+' (Current)':'📁 '+m}</option>`).join('');
+  sel.value=viewingMonth||current;
+}
+
+let trackerLocked = false;
+let trackerLockReason = null;   // 'approved' | 'history' | null
+
+function switchTrackerMonth(val) {
+  if (!val) { document.getElementById('tracker-month').value = viewingMonth || new Date().toISOString().slice(0,7); return; }
+  loadMonthFromHistory(val);
+}
+
+function lockMessage() {
+  return trackerLockReason === 'approved'
+    ? '🔒 This month was approved and locked by QC — changes are not allowed'
+    : '📁 Past months are read-only';
+}
+
+function applyTrackerLock() {
+  // Disable every editable control on the tracker page except month navigation
+  document.querySelectorAll('#page-tracker input, #page-tracker select, #page-tracker textarea').forEach(el => {
+    if (el.id === 'tracker-month' || el.id === 'history-month-select') { el.disabled = false; return; }
+    el.disabled = trackerLocked;
+  });
+  document.querySelectorAll('#tracker-table-section .btn').forEach(b => b.disabled = trackerLocked);
+}
+
+async function loadMonthFromHistory(month) {
+  viewingMonth=month;
+  const current=new Date().toISOString().slice(0,7);
+  const isHistory=month!==current;
+  let banner=document.getElementById('history-banner');
+  if(!banner){
+    banner=document.createElement('div');
+    banner.id='history-banner';
+    banner.style.cssText='background:#fff3cd;border:1.5px solid #ffc107;border-radius:10px;padding:12px 18px;margin-bottom:16px;font-size:14px;font-weight:600;color:#856404;display:flex;align-items:center;gap:10px;';
+    document.querySelector('#page-tracker .container').prepend(banner);
+  }
+  const raw=localStorage.getItem(getStorageKey(month));
+  // Check if approved BEFORE deciding lock state
+  let isApproved = false;
+  if (raw) { try { isApproved = !!JSON.parse(raw)._qcApproved; } catch(e){} }
+  const isLocked = isHistory || isApproved;
+  trackerLocked = isLocked;
+  trackerLockReason = isApproved ? 'approved' : isHistory ? 'history' : null;
+  banner.style.display=isLocked?'flex':'none';
+  if (isApproved) {
+    banner.style.background='#d5f5d6'; banner.style.borderColor='#a8d8a9'; banner.style.color='#1b5e20';
+    banner.innerHTML=`✅ <strong>Approved by QC</strong> — This tracker has been reviewed and locked. No further changes allowed. <button class="btn btn-sm btn-secondary" onclick="loadMonthFromHistory('${current}')" style="margin-left:auto;">↩ Current Month</button>`;
+  } else if (isHistory) {
+    banner.style.background='#fff3cd'; banner.style.borderColor='#ffc107'; banner.style.color='#856404';
+    banner.innerHTML=`📁 Viewing <strong>${month}</strong> — past month (read-only). <button class="btn btn-sm btn-secondary" onclick="loadMonthFromHistory('${current}')" style="margin-left:auto;">↩ Current Month</button>`;
+  }
+  trackerData={}; groupNames=[];
+  // ── SYNC: the Month/Period field and the header month selector always show the same month ──
+  document.getElementById('tracker-month').value = month;
+  buildMonthSelector();
+  if(raw){
+    try{
+      const d=JSON.parse(raw);
+      document.getElementById('teacher-firstname').value=d.firstName||'';
+      document.getElementById('teacher-lastname').value=d.lastName||'';
+      if(d.numGroups){
+        document.getElementById('num-groups').value=d.numGroups;
+        trackerData=d.messages||{}; groupNames=d.groupNames||[];
+        buildTrackerTable();
+        const gnInputs=document.querySelectorAll('#group-names-inputs input');
+        (d.groupNames||[]).forEach((name,i)=>{if(gnInputs[i])gnInputs[i].value=name;groupNames[i]=name;});
+        renderTable(d.numGroups); updateStats();
+      } else {
+        document.getElementById('num-groups').value='';
+        document.getElementById('tracker-table-section').style.display='none';
+        document.getElementById('stats-section').style.display='none';
+        document.getElementById('tracker-hint').style.display='block';
+        document.getElementById('group-names-row').style.display='none';
+      }
+      // ── QC Correction notification ───────────────────────────
+      showQCNotification(d, month);
+      updateSubmitArea(d);
+    }catch(e){}
+    applyTrackerLock();
+  } else {
+    updateSubmitArea(null);
+    document.getElementById('teacher-firstname').value=currentUser.firstName;
+    document.getElementById('teacher-lastname').value=currentUser.lastName;
+    // ── Carry over group CRM IDs from the MOST RECENT month (this device first, then cloud) ──
+    const prevData = await findMostRecentTracker(month);
+    if (viewingMonth !== month) return;   // user switched months while we were loading
+    if (prevData && !isLocked) {
+      document.getElementById('num-groups').value = prevData.numGroups;
+      trackerData = { _groupNames: (prevData.groupNames||[]).slice() };
+      groupNames = (prevData.groupNames||[]).slice();
+      buildTrackerTable();
+      showToast('📋 ' + prevData.numGroups + ' group ID' + (prevData.numGroups>1?'s':'') + ' copied from ' + (prevData.month||'last month'));
+    } else {
+      document.getElementById('num-groups').value='';
+      document.getElementById('tracker-table-section').style.display='none';
+      document.getElementById('stats-section').style.display='none';
+      document.getElementById('tracker-hint').style.display='block';
+      document.getElementById('group-names-row').style.display='none';
+    }
+    applyTrackerLock();
+  }
+}
+
+// Find the teacher's most recent tracker in ANY other month.
+// Looks on this device first; if nothing is found, pulls the full history from the cloud.
+async function findMostRecentTracker(excludeMonth) {
+  let best = null;
+  for (const m of getUserMonths()) {            // sorted newest → oldest
+    if (m === excludeMonth) continue;
+    try {
+      const d = JSON.parse(localStorage.getItem(getStorageKey(m)));
+      if (d && d.numGroups) { best = d; break; }
+    } catch(e){}
+  }
+  if (best) return best;
+  // Cloud fallback — covers new devices / cleared browsers
+  try {
+    const snap = await db.collection('ges_trackers').where('username','==',currentUser.username).get();
+    snap.docs.forEach(doc => {
+      const d = doc.data();
+      if (!d || !d.month) return;
+      localStorage.setItem(getStorageKey(d.month), JSON.stringify(d));   // cache locally for next time
+      if (d.month !== excludeMonth && d.numGroups && (!best || d.month > best.month)) best = d;
+    });
+    if (best) buildMonthSelector();
+  } catch(e){}
+  return best;
+}
+
+function showQCNotification(data, month) {
+  // Notification removed per user request
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AI — CLAUDE API TRANSLATION
+// ═══════════════════════════════════════════════════════════════
+function toggleApiKey() { const i=document.getElementById('api-key-input'); i.type=i.type==='password'?'text':'password'; }
+
+function saveApiKey(val) {
+  if(val.startsWith('sk-ant-')){
+    localStorage.setItem('ges_api_key',val);
+    document.getElementById('api-key-status').innerHTML='✅ API key saved — real AI translation active';
+    document.getElementById('api-key-status').style.color='var(--ges-green)';
+  } else {
+    document.getElementById('api-key-status').innerHTML='No valid API key — using built-in bilingual templates';
+    document.getElementById('api-key-status').style.color='var(--gray-500)';
+  }
+}
+
+function loadApiKey() {
+  const key=localStorage.getItem('ges_api_key')||'';
+  const inp=document.getElementById('api-key-input');
+  if(inp){inp.value=key; if(key.startsWith('sk-ant-')){document.getElementById('api-key-status').innerHTML='✅ API key loaded — real AI translation active';document.getElementById('api-key-status').style.color='var(--ges-green)';}}
+}
+
+async function callClaudeAPI(userMessage, msgType, level, group) {
+  const apiKey=localStorage.getItem('ges_api_key')||'';
+  if(!apiKey.startsWith('sk-ant-'))return null;
+  const msgLabel=MESSAGE_TYPES.find(m=>m.id===msgType||m.id===msgType.replace(/-\d+$/,''))?.label||msgType;
+  const systemPrompt='You are a professional bilingual communication assistant for GES English School in Kazakhstan.\n\nTask: Take the teacher\'s input and produce a formal, informative, warm WhatsApp group message in BOTH Russian and Kazakh.\n\nContext:\n- Message type: '+msgLabel+'\n- Student level: '+level+'\n- Group: '+(group||'the group')+'\n\nRules:\n- Formal and professional tone\n- Informative and encouraging\n- Use the teacher\'s content but make it polished\n- ALWAYS output both languages\n\nOutput format (follow EXACTLY):\n*[Message type]* | *[Хабарлама түрі]*\n\n*🇷🇺 Русский:*\n[Russian message]\n\n━━━━━━━━━━━━━━━━━━━━\n\n*🇰🇿 Қазақша:*\n[Kazakh message]';
+  try {
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:1200,system:systemPrompt,messages:[{role:'user',content:userMessage||'Generate a message for this type.'}]})
+    });
+    if(!r.ok){const e=await r.json();showToast('API error: '+(e.error?.message||r.status),'error');return null;}
+    const d=await r.json();return d.content[0].text;
+  }catch(e){showToast('Network error — check API key','error');return null;}
+}
+
+// ─── ONE-TIME DATA WIPE (remove after first run) ───
+(function() {
+  if (!localStorage.getItem('ges_wiped_v1')) {
+    const toDelete = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('ges_tracker_') || k.startsWith('ges_qc_') || k === 'ges_accounts' || k === 'ges_qc_submissions')) toDelete.push(k);
+    }
+    toDelete.forEach(k => localStorage.removeItem(k));
+    localStorage.setItem('ges_wiped_v1', '1');
+  }
+})();
+
+// ─── INIT ───
+// Restore session
+(function() {
+  const stored = sessionStorage.getItem('ges_current_user');
+  if (stored) {
+    try {
+      const user = JSON.parse(stored);
+      setCurrentUser(user);
+      const hash = window.location.hash.slice(1);
+      showPage(['tracker','ai','levels','qc','parent-msg','landing'].includes(hash) ? hash : 'landing');
+      return;
+    } catch(e) {}
+  }
+  // No session — show login
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-login').classList.add('active');
+})();
+</script>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- PAGE: PARENT INFO GENERATOR                        -->
+<!-- ══════════════════════════════════════════════════ -->
+<div id="page-parent-msg" class="page">
+  <div class="page-header">
+    <div>
+      <h2>📨 Parent Info Generator</h2>
+      <p>Generate detailed course info messages for parents — Russian or Kazakh</p>
+    </div>
+  </div>
+
+  <div style="max-width:680px;margin:0 auto;padding:20px 16px;">
+
+    <div class="card">
+      <p class="label" style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-500);margin-bottom:10px;">1. Select Level / Деңгейді таңдаңыз</p>
+      <select id="pmLevelSel" onchange="pmRender()" style="width:100%;padding:12px 16px;border:1.5px solid var(--gray-200);border-radius:10px;font-size:15px;font-weight:500;background:#f8f8fc url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%239b9bb5%22 stroke-width=%222%22%3E%3Cpolyline points=%226 9 12 15 18 9%22/%3E%3C/svg%3E') no-repeat right 14px center;appearance:none;padding-right:40px;cursor:pointer;">
+        <optgroup label="🧸 Montessori">
+          <option value="Montessori 1 (Hooray Starter)">Montessori 1 — Hooray Starter</option>
+          <option value="Montessori 2 (Hooray A)">Montessori 2 — Hooray A</option>
+          <option value="Montessori 3 (Hooray B)">Montessori 3 — Hooray B</option>
+        </optgroup>
+        <optgroup label="🌱 Starter">
+          <option value="Starter 1">Starter 1</option>
+          <option value="Starter 2">Starter 2</option>
+          <option value="Starter 3">Starter 3</option>
+        </optgroup>
+        <optgroup label="📗 Primary">
+          <option value="Primary 1">Primary 1</option>
+          <option value="Primary 2">Primary 2</option>
+          <option value="Primary 3">Primary 3</option>
+          <option value="Primary 4">Primary 4</option>
+          <option value="Primary 5">Primary 5</option>
+          <option value="Primary 6">Primary 6</option>
+        </optgroup>
+        <optgroup label="🎒 Teens">
+          <option value="Teens 1">Teens 1</option>
+          <option value="Teens 2">Teens 2</option>
+          <option value="Teens 3">Teens 3</option>
+        </optgroup>
+        <optgroup label="🎓 Adults / Ересектер">
+          <option value="Beginner A1">Beginner A1</option>
+          <option value="Elementary A2">Elementary A2</option>
+          <option value="Pre-Intermediate A2+">Pre-Intermediate A2+</option>
+          <option value="Intermediate B1">Intermediate B1</option>
+          <option value="Upper-Intermediate B2">Upper-Intermediate B2</option>
+          <option value="Advanced C1–C2">Advanced C1–C2</option>
+          <option value="IELTS">IELTS</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="card">
+      <p class="label" style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-500);margin-bottom:10px;">2. Language / Тіл</p>
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <button id="pmTabRu" onclick="pmSetLang('ru')" style="flex:1;padding:10px 0;border:1.5px solid var(--primary);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;background:var(--primary);color:#fff;">🇷🇺 Русский</button>
+        <button id="pmTabKz" onclick="pmSetLang('kz')" style="flex:1;padding:10px 0;border:1.5px solid var(--gray-200);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;background:#f8f8fc;color:var(--gray-500);">🇰🇿 Қазақша</button>
+      </div>
+
+      <p class="label" style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gray-500);margin-bottom:10px;">3. Message for Parents</p>
+      <div id="pmMsgBox" style="background:#f8f8fc;border:1.5px solid var(--gray-200);border-radius:12px;padding:18px;font-size:14px;line-height:1.75;white-space:pre-wrap;min-height:200px;word-break:break-word;"></div>
+
+      <div style="margin-top:14px;">
+        <button id="pmCopyBtn" onclick="pmCopy()" class="btn btn-primary" style="width:100%;padding:12px;">
+          📋 Copy Message
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── PARENT INFO GENERATOR DATA ───
+const PM_LEVELS = {
+  "Montessori 1 (Hooray Starter)": {
+    age:"4–6 лет / 4–6 жас",duration_ru:"3 месяца (группа)",duration_kz:"3 ай (топта)",
+    cert_ru:"Сертификат об окончании (без баллов)",cert_kz:"Бітіру сертификаты (ұпайсыз)",
+    skills_ru:"приветствовать и представляться\nназывать игрушки, животных, части тела, цвета и числа 1–4\nпонимать простые инструкции учителя\nобщаться через песни, движения и игровые задания",
+    skills_kz:"сәлемдесу және өзін таныстыру\nойыншықтар, жануарлар, дене мүшелері, түстер мен 1–4 сандарын атау\nмұғалімнің қарапайым нұсқауларын түсіну\nән, қозғалыс және ойын тапсырмалары арқылы сөйлесу",
+    vocab_ru:"Игрушки, животные, части тела, цвета, числа 1–4, одежда, еда",
+    vocab_kz:"Ойыншықтар, жануарлар, дене мүшелері, түстер, 1–4 сандары, киім, тамақ",
+    topics_ru:"Приветствие и прощание · Мои игрушки · Животные · Моё тело · Любимые цвета · Еда",
+    topics_kz:"Сәлемдесу мен қоштасу · Менің ойыншықтарым · Жануарлар · Менің денем · Сүйікті түстер · Тамақ",
+    method_ru:"Полностью игровая форма: песни, истории, движения, творческие задания, раскрашивание",
+    method_kz:"Толығымен ойын формасы: әндер, хикаялар, қозғалыс, шығармашылық тапсырмалар, бояу",
+    book_ru:"Hooray! Let's Play Starter + Alphabet Book + Activity Book",
+    book_kz:"Hooray! Let's Play Starter + Alphabet Book + Activity Book"
+  },
+  "Montessori 2 (Hooray A)": {
+    age:"5–7 лет / 5–7 жас",duration_ru:"3 месяца (группа)",duration_kz:"3 ай (топта)",
+    cert_ru:"Сертификат об окончании (без баллов)",cert_kz:"Бітіру сертификаты (ұпайсыз)",
+    skills_ru:"следовать простым инструкциям\nвоспроизводить звуки (фонетика: B, R, E, T, A, N, U, C, J, O, I, P)\nучаствовать в диалогах, петь песни и chants\nразличать цвета, формы, считать до 6",
+    skills_kz:"қарапайым нұсқауларды орындау\nдыбыстарды жаңғырту (фонетика: B, R, E, T, A, N, U, C, J, O, I, P)\nдиалогтарға қатысу, ән айту\nтүстер мен пішіндерді ажырату, 6-ға дейін санау",
+    vocab_ru:"Цвета и формы, числа 1–6, тело и 5 чувств, игрушки, одежда, экология, праздники",
+    vocab_kz:"Түстер мен пішіндер, 1–6 сандары, дене мен 5 сезім, ойыншықтар, киім, экология, мерекелер",
+    topics_ru:"Приветствие · Возраст · Предпочтения · Безопасность на дороге · Экология",
+    topics_kz:"Сәлемдесу · Жас · Талғамдар · Жол қауіпсіздігі · Экология",
+    method_ru:"Action Stories, игры в малых группах, наклейки и раскрашивание, задания на логику",
+    method_kz:"Action Stories, шағын топтарда ойындар, жапсырмалар мен бояу, логикалық тапсырмалар",
+    book_ru:"Hooray! Let's Play Level A + Alphabet Book + Activity Book",
+    book_kz:"Hooray! Let's Play Level A + Alphabet Book + Activity Book"
+  },
+  "Montessori 3 (Hooray B)": {
+    age:"5–7 лет / 5–7 жас",duration_ru:"3 месяца (группа)",duration_kz:"3 ай (топта)",
+    cert_ru:"Сертификат об окончании (без баллов)",cert_kz:"Бітіру сертификаты (ұпайсыз)",
+    skills_ru:"описывать эмоции и чувства\nсчитать до 10 и сопоставлять числа\nописывать предметы по размеру и цвету\nпонимать более сложные инструкции и сюжеты",
+    skills_kz:"эмоциялар мен сезімдерді сипаттау\n10-ға дейін санау және сандарды сәйкестіру\nзаттарды өлшем мен түс бойынша сипаттау\nкүрделі нұсқаулар мен сюжеттерді түсіну",
+    vocab_ru:"Еда и напитки, животные, чувства, погода, одежда, семья, числа 1–10, праздники",
+    vocab_kz:"Тамақ пен сусындар, жануарлар, сезімдер, ауа райы, киім, отбасы, 1–10 сандары, мерекелер",
+    topics_ru:"Еда · Магазин · Чувства · Семья · Погода · Рождество и праздники",
+    topics_kz:"Тамақ · Дүкен · Сезімдер · Отбасы · Ауа райы · Рождество мен мерекелер",
+    method_ru:"Логические задания, работа с числами, изучение традиций и праздников, этикет",
+    method_kz:"Логикалық тапсырмалар, сандармен жұмыс, дәстүрлер мен мерекелерді үйрену, этикет",
+    book_ru:"Hooray! Let's Play Level B + Alphabet Book + Activity Book",
+    book_kz:"Hooray! Let's Play Level B + Alphabet Book + Activity Book"
+  },
+  "Starter 1": {
+    age:"0–2 класс / 0–2 сынып",duration_ru:"4 месяца (группа) / 2 месяца (инд.)",duration_kz:"4 ай (топта) / 2 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n🟧 Золотой: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n🟧 Алтын: 95–100%",
+    skills_ru:"здороваться и прощаться\nзадавать и отвечать на простые вопросы\nзнать алфавит A–Z и основные звуки\nиспользовать числа 1–10\nстроить простые фразы: I'm…, It's…, I've got…",
+    skills_kz:"сәлемдесу және қоштасу\nқарапайым сұрақтар қою және жауап беру\nA–Z әліпбиін және негізгі дыбыстарды білу\n1–10 сандарын қолдану\nқарапайым фраздар: I'm…, It's…, I've got…",
+    vocab_ru:"120–130 слов: о себе, класс, игрушки, цвета и формы, животные, одежда, тело, семья, еда",
+    vocab_kz:"120–130 сөз: өзім туралы, сынып, ойыншықтар, түстер мен пішіндер, жануарлар, киім, дене, отбасы, тамақ",
+    topics_ru:"О себе · Школа · Игрушки · Цвета · Животные · Одежда · Тело · Семья · Еда",
+    topics_kz:"Өзім туралы · Мектеп · Ойыншықтар · Түстер · Жануарлар · Киім · Дене · Отбасы · Тамақ",
+    method_ru:"Обучение через игры, задания и визуальную поддержку. Песни и chants для запоминания",
+    method_kz:"Ойындар, тапсырмалар мен көрнекі материалдар арқылы оқыту. Жаттауға арналған әндер мен chants",
+    book_ru:"First Friends 1 + Jolly Phonics + Workbook",
+    book_kz:"First Friends 1 + Jolly Phonics + Workbook"
+  },
+  "Starter 2": {
+    age:"0–2 класс / 0–2 сынып",duration_ru:"4 месяца (группа) / 2 месяца (инд.)",duration_kz:"4 ай (топта) / 2 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n🟧 Золотой: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n🟧 Алтын: 95–100%",
+    skills_ru:"представляться и говорить о себе\nописывать вещи, цвета и одежду\nговорить о семье и животных\nчитать буквы A–Z и простые слова\nвести простой диалог (вопрос–ответ)",
+    skills_kz:"өзін таныстыру және өзі туралы айту\nзаттар, түстер мен киімді сипаттау\nотбасы мен жануарлар туралы айту\nA–Z әріптерін және қарапайым сөздерді оқу\nқарапайым диалог жүргізу (сұрақ–жауап)",
+    vocab_ru:"110–120 слов: общение, чувства, предметы класса, цвета, одежда, тело, семья, животные, числа 1–10",
+    vocab_kz:"110–120 сөз: қарым-қатынас, сезімдер, сынып заттары, түстер, киім, дене, отбасы, жануарлар, 1–10 сандары",
+    topics_ru:"Базовое общение · Чувства · Предметы класса · Цвета · Одежда · Тело · Семья · Животные",
+    topics_kz:"Негізгі қарым-қатынас · Сезімдер · Сынып заттары · Түстер · Киім · Дене · Отбасы · Жануарлар",
+    method_ru:"Повторение и игровые задания с простыми языковыми моделями. Развитие начальных навыков чтения",
+    method_kz:"Қарапайым тіл үлгілері бойынша қайталау және ойын тапсырмалары. Алғашқы оқу дағдыларын дамыту",
+    book_ru:"Academy Stars Starter + Alphabet Book + Workbook",
+    book_kz:"Academy Stars Starter + Alphabet Book + Workbook"
+  },
+  "Starter 3": {
+    age:"0–2 класс / 0–2 сынып",duration_ru:"5 месяцев (группа) / 2,5 месяца (инд.)",duration_kz:"5 ай (топта) / 2,5 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n🟧 Золотой: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n🟧 Алтын: 95–100%",
+    skills_ru:"читать простые слова и диалоги\nиспользовать can / is / are / предлоги места (in, on, under)\nзадавать и отвечать на вопросы\nговорить о семье, еде, погоде и животных\nвыражать предпочтения: I like / I don't like",
+    skills_kz:"қарапайым сөздер мен диалогтарды оқу\ncan / is / are / орын предлогтарын қолдану (in, on, under)\nсұрақтар қою мен жауап беру\nотбасы, тамақ, ауа райы мен жануарлар туралы сөйлеу\nталғамды білдіру: I like / I don't like",
+    vocab_ru:"185–200 слов: знакомство, школа, цвета, формы, семья, погода, еда, животные",
+    vocab_kz:"185–200 сөз: танысу, мектеп, түстер, пішіндер, отбасы, ауа райы, тамақ, жануарлар",
+    topics_ru:"Знакомство · Друзья · Школа · Цвета и формы · Семья · День рождения · Погода · Еда · Животные",
+    topics_kz:"Танысу · Достар · Мектеп · Түстер мен пішіндер · Отбасы · Туған күн · Ауа райы · Тамақ · Жануарлар",
+    method_ru:"Визуальная поддержка, игры, начало чтения. Активная отработка через вопросы–ответы",
+    method_kz:"Көрнекі материалдар, ойындар, оқуды бастау. Сұрақ-жауап арқылы белсенді жаттығу",
+    book_ru:"Family and Friends (Let's Go 4th edition) + Workbook",
+    book_kz:"Family and Friends (Let's Go 4th edition) + Workbook"
+  },
+  "Primary 1": {
+    age:"3–5 класс / 3–5 сынып",duration_ru:"6 месяцев (группа) / 3 месяца (инд.)",duration_kz:"6 ай (топта) / 3 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n🟧 Золотой: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n🟧 Алтын: 95–100%",
+    skills_ru:"представляться и задавать вопросы (What's your name? How old are you?)\nиспользовать to be, have got, can/can't, Present Simple\nописывать людей, предметы, чувства и одежду\nговорить о местоположении (in, on, next to)\nпонимать и использовать короткие диалоги",
+    skills_kz:"өзін таныстыру және сұрақтар қою\nto be, have got, can/can't, Present Simple қолдану\nадамдар, заттар, сезімдер мен киімді сипаттау\nорналасу туралы сөйлеу\nқысқа диалогтарды түсіну және қолдану",
+    vocab_ru:"140–150 слов: знакомство, семья, школа, чувства, умения, игры, одежда, еда",
+    vocab_kz:"140–150 сөз: танысу, отбасы, мектеп, сезімдер, дағдылар, ойындар, киім, тамақ",
+    topics_ru:"Знакомство · Друзья и семья · Школа · Чувства · Умения · Игры · Одежда · Комната · Еда",
+    topics_kz:"Танысу · Достар мен отбасы · Мектеп · Сезімдер · Дағдылар · Ойындар · Киім · Бөлме · Тамақ",
+    method_ru:"Обучение через игры, задания и визуальную поддержку",
+    method_kz:"Ойындар, тапсырмалар мен көрнекі материалдар арқылы оқыту",
+    book_ru:"Academy Stars 1 + Workbook",book_kz:"Academy Stars 1 + Workbook"
+  },
+  "Primary 2": {
+    age:"3–5 класс / 3–5 сынып",duration_ru:"6 месяцев (группа) / 3 месяца (инд.)",duration_kz:"6 ай (топта) / 3 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n🟧 Золотой: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n🟧 Алтын: 95–100%",
+    skills_ru:"говорить о себе развёрнуто (привычки, предпочтения)\nиспользовать Present Simple, Present Continuous, Past Simple\nзадавать вопросы (Where, What, Who, When)\nописывать людей, места и действия",
+    skills_kz:"өзі туралы кеңірек айту\nPresent Simple, Present Continuous, Past Simple қолдану\nсұрақтар қою (Where, What, Who, When)\nадамдар, орындар мен іс-әрекеттерді сипаттау",
+    vocab_ru:"170–180 слов: дикая природа, распорядок дня, личные вещи, город, погода, безопасность, еда, дом",
+    vocab_kz:"170–180 сөз: жабайы табиғат, күн тәртібі, жеке заттар, қала, ауа райы, қауіпсіздік, тамақ, үй",
+    topics_ru:"Дикая природа · Школьная неделя · Вещи · Город · Погода · Безопасность · Еда · Дом · Выходные",
+    topics_kz:"Жабайы табиғат · Мектеп апталығы · Заттар · Қала · Ауа райы · Қауіпсіздік · Тамақ · Үй · Демалыс",
+    method_ru:"Present Simple + Continuous. Переход к связным предложениям. Развитие говорения и письма",
+    method_kz:"Present Simple + Continuous. Жүйелі сөйлемдерге көшу. Сөйлеу мен жазуды дамыту",
+    book_ru:"Academy Stars 2 + Workbook",book_kz:"Academy Stars 2 + Workbook"
+  },
+  "Primary 3": {
+    age:"3–5 класс / 3–5 сынып",duration_ru:"6 месяцев (группа) / 3 месяца (инд.)",duration_kz:"6 ай (топта) / 3 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n🟧 Золотой: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n🟧 Алтын: 95–100%",
+    skills_ru:"различать Present Simple и Present Continuous\nиспользовать Past Simple (правильные и неправильные глаголы)\nделать сравнения (comparatives, superlatives)\nговорить о будущем (going to)\nработать с исчисляемыми/неисчисляемыми существительными",
+    skills_kz:"Present Simple мен Present Continuous айырмашылығын білу\nPast Simple қолдану\nсалыстыру жасау\nболашақ туралы сөйлеу (going to)\nесептелетін/есептелмейтін зат есімдермен жұмыс",
+    vocab_ru:"180–190 слов: школа, дом, город, еда, семья, животные, спорт, праздники",
+    vocab_kz:"180–190 сөз: мектеп, үй, қала, тамақ, отбасы, жануарлар, спорт, мерекелер",
+    topics_ru:"Школа · Дом · Город · Еда · Семья · Животные · Прошлое · Спорт и здоровье · Праздники",
+    topics_kz:"Мектеп · Үй · Қала · Тамақ · Отбасы · Жануарлар · Өткен шақ · Спорт · Мерекелер",
+    method_ru:"Активное развитие Past Simple. Формирование связной речи. Развитие письма",
+    method_kz:"Past Simple-ді белсенді дамыту. Жүйелі сөйлеуді қалыптастыру. Жазуды дамыту",
+    book_ru:"Academy Stars 3 + Workbook",book_kz:"Academy Stars 3 + Workbook"
+  },
+  "Primary 4": {
+    age:"3–5 класс / 3–5 сынып",duration_ru:"7 месяцев (группа) / 4 месяца (инд.)",duration_kz:"7 ай (топта) / 4 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n🟧 Золотой: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n🟧 Алтын: 95–100%",
+    skills_ru:"использовать Past Continuous, must/should, comparatives & superlatives\nговорить о будущем (will)\nиспользовать Zero Conditional и Present Perfect (базово)\nдавать советы и выражать мнение",
+    skills_kz:"Past Continuous, must/should, салыстыру дәрежелерін қолдану\nболашақ туралы сөйлеу (will)\nZero Conditional және Present Perfect қолдану\nкеңес беру және пікір білдіру",
+    vocab_ru:"190–200 слов: путешествия, культура, город, профессии, здоровье, природа, технологии, экология",
+    vocab_kz:"190–200 сөз: саяхат, мәдениет, қала, мамандықтар, денсаулық, табиғат, технология, экология",
+    topics_ru:"Путешествия · Образ жизни · Город · Профессии · Здоровье · Природа · Технологии · Экология",
+    topics_kz:"Саяхат · Өмір салты · Қала · Мамандықтар · Денсаулық · Табиғат · Технология · Экология",
+    method_ru:"Развитие грамматики для общения. Переход к развёрнутой речи. Умение давать советы",
+    method_kz:"Қарым-қатынас үшін грамматиканы дамыту. Кеңейтілген сөйлеуге көшу",
+    book_ru:"Academy Stars 4 + Workbook",book_kz:"Academy Stars 4 + Workbook"
+  },
+  "Primary 5": {
+    age:"3–5 класс / 3–5 сынып",duration_ru:"7 месяцев (группа) / 4 месяца (инд.)",duration_kz:"7 ай (топта) / 4 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n🟧 Золотой: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n🟧 Алтын: 95–100%",
+    skills_ru:"использовать Past Continuous + Past Simple, used to\nиспользовать Present Perfect (ever, never, for, since, already, yet)\nделать сравнения (as…as, too, enough)\nиспользовать Passive Voice, First Conditional\nприменять Reported Speech и модальные глаголы",
+    skills_kz:"Past Continuous + Past Simple, used to қолдану\nPresent Perfect қолдану\nсалыстыру жасау\nPassive Voice, First Conditional қолдану\nReported Speech мен модальдық етістіктерді қолдану",
+    vocab_ru:"200–210 слов: чрезвычайные ситуации, жизнь в прошлом, приключения, профессии, путешествия, музыка",
+    vocab_kz:"200–210 сөз: төтенше жағдайлар, өткен өмір, шытырман, мамандықтар, саяхат, музыка",
+    topics_ru:"Чрезвычайные ситуации · Жизнь в прошлом · Приключения · Профессии · Путешествия · Музыка",
+    topics_kz:"Төтенше жағдайлар · Өткен өмір · Шытырман · Мамандықтар · Саяхат · Музыка",
+    method_ru:"Переход к сложной грамматике. Критическое мышление. Разные типы текстов",
+    method_kz:"Күрделі грамматикаға өту. Сын тұрғысынан ойлау. Әртүрлі мәтін түрлері",
+    book_ru:"Academy Stars 5 + Workbook",book_kz:"Academy Stars 5 + Workbook"
+  },
+  "Primary 6": {
+    age:"6–7 класс / 6–7 сынып",duration_ru:"7 месяцев (группа) / 4 месяца (инд.)",duration_kz:"7 ай (топта) / 4 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n🟧 Золотой: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n🟧 Алтын: 95–100%",
+    skills_ru:"работать с текстами разных жанров\nписать эссе «за и против» и отчёты\nиспользовать Past Perfect, Passive Voice, Reported Speech\nиспользовать Second Conditional и модальные глаголы\nподготовка к Cambridge A2 Key for Schools",
+    skills_kz:"әртүрлі жанрдағы мәтіндермен жұмыс\nэссе мен есептер жазу\nPast Perfect, Passive Voice, Reported Speech қолдану\nSecond Conditional мен модальдық етістіктер қолдану\nCambridge A2 Key for Schools-қа дайындық",
+    vocab_ru:"Дикая природа, открытия, чувства, экология, путешествия, реклама, спорт, интернет, кино",
+    vocab_kz:"Жабайы табиғат, жаңалықтар, сезімдер, экология, саяхат, жарнама, спорт, интернет, кино",
+    topics_ru:"Дикая природа · Открытия · Чувства · Экология · Путешествия · Реклама · Спорт · Интернет · Кино",
+    topics_kz:"Жабайы табиғат · Жаңалықтар · Сезімдер · Экология · Саяхат · Жарнама · Спорт · Интернет · Кино",
+    method_ru:"Подготовка к Cambridge Exams (A2 Key). Thinking Skills. Learning Skills",
+    method_kz:"Cambridge Exams (A2 Key) дайындық. Thinking Skills. Learning Skills",
+    book_ru:"Academy Stars 6 + Workbook",book_kz:"Academy Stars 6 + Workbook"
+  },
+  "Teens 1": {
+    age:"6–7 класс, 11–13 лет / 6–7 сынып, 11–13 жас",duration_ru:"5 месяцев (группа) / 2,5 месяца (инд.)",duration_kz:"5 ай (топта) / 2,5 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n💎 Платинум: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n💎 Платинум: 95–100%",
+    skills_ru:"базовая грамматика: a/an, there is/are, have got, Present Simple, Present Continuous\nпредставление и описание людей/мест\nаудирование, чтение и письмо",
+    skills_kz:"негізгі грамматика: a/an, there is/are, have got, Present Simple, Present Continuous\nадамдар мен орындарды таныстыру және сипаттау\nтыңдалым, оқылым және жазылым",
+    vocab_ru:"Числа 0–100, алфавит, семья, страны, дни недели, предметы, части дома, город, одежда",
+    vocab_kz:"0–100 сандары, әліпби, отбасы, елдер, апта күндері, заттар, үй бөліктері, қала, киім",
+    topics_ru:"Знакомство · Семья и друзья · Школа · Мой день · Дом и город · Люди и внешность",
+    topics_kz:"Танысу · Отбасы мен достар · Мектеп · Менің күнім · Үй мен қала · Адамдар",
+    method_ru:"Упор на коммуникацию и проекты. Пошаговое развитие навыков",
+    method_kz:"Қарым-қатынас пен жобаларға баса назар. Дағдыларды кезең-кезеңмен дамыту",
+    book_ru:"Project 1 (Oxford University Press) + Workbook",book_kz:"Project 1 (Oxford University Press) + Workbook"
+  },
+  "Teens 2": {
+    age:"6–7 класс, 11–13 лет / 6–7 сынып, 11–13 жас",duration_ru:"5 месяцев (группа) / 2,5 месяца (инд.)",duration_kz:"5 ай (топта) / 2,5 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n💎 Платинум: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n💎 Платинум: 95–100%",
+    skills_ru:"Present Simple/Continuous, Past Simple, going to, comparatives & superlatives, can/must\nописывать повседневные действия\nрассказывать о прошедших событиях и планах",
+    skills_kz:"Present Simple/Continuous, Past Simple, going to, салыстыру дәрежелері, can/must\nкүнделікті іс-әрекеттерді сипаттау\nөткен оқиғалар мен жоспарлар туралы айту",
+    vocab_ru:"Повседневная жизнь, животные, праздники и путешествия, еда, окружающий мир, развлечения",
+    vocab_kz:"Күнделікті өмір, жануарлар, мерекелер мен саяхат, тамақ, қоршаған дүние, ойын-сауық",
+    topics_ru:"Моя жизнь · Животные · Праздники · Еда · Мир вокруг · Развлечения",
+    topics_kz:"Менің өмірім · Жануарлар · Мерекелер · Тамақ · Айналадағы дүние · Ойын-сауық",
+    method_ru:"Коммуникация и проекты. Интеграция культуры и межпредметные разделы",
+    method_kz:"Қарым-қатынас пен жобалар. Мәдениет пен пәнаралық бөлімдер",
+    book_ru:"Project 2 (Oxford University Press) + Workbook",book_kz:"Project 2 (Oxford University Press) + Workbook"
+  },
+  "Teens 3": {
+    age:"6–7 класс, 11–13 лет / 6–7 сынып, 11–13 жас",duration_ru:"5 месяцев (группа) / 2,5 месяца (инд.)",duration_kz:"5 ай (топта) / 2,5 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n💎 Платинум: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n💎 Платинум: 95–100%",
+    skills_ru:"Past Simple, Past Continuous, will, going to, Present Perfect, should/must\nговорить о прошлом, настоящем и будущем\nдавать советы и обсуждать проблемы",
+    skills_kz:"Past Simple, Past Continuous, will, going to, Present Perfect, should/must\nөткен, қазіргі және болашақ туралы сөйлеу\nкеңес беру және мәселелерді талқылау",
+    vocab_ru:"Этапы жизни, будущее, природные явления, города, личный опыт, здоровье",
+    vocab_kz:"Өмір кезеңдері, болашақ, табиғат құбылыстары, қалалар, жеке тәжірибе, денсаулық",
+    topics_ru:"Моя жизнь · Будущее · Время и места · Города · Опыт · Проблемы",
+    topics_kz:"Менің өмірім · Болашақ · Уақыт пен орындар · Қалалар · Тәжірибе · Мәселелер",
+    method_ru:"Коммуникация и проекты. Межпредметные разделы",
+    method_kz:"Қарым-қатынас пен жобалар. Пәнаралық байланыстар",
+    book_ru:"Project 3 (Oxford University Press) + Workbook",book_kz:"Project 3 (Oxford University Press) + Workbook"
+  },
+  "Beginner A1": {
+    age:"8 класс и выше / 8 сынып және одан жоғары",duration_ru:"5 месяцев (группа) / 2,5 месяца (инд.)",duration_kz:"5 ай (топта) / 2,5 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n💎 Платинум: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n💎 Платинум: 95–100%",
+    skills_ru:"представляться и говорить о себе\nописывать людей, предметы и места\nиспользовать Present Simple и Present Continuous\nзадавать простые вопросы и читать небольшие тексты",
+    skills_kz:"өзін таныстыру және өзі туралы айту\nадамдар, заттар мен орындарды сипаттау\nPresent Simple және Present Continuous қолдану\nқарапайым сұрақтар қою және шағын мәтіндер оқу",
+    vocab_ru:"400–600 слов: знакомство, семья, ежедневные привычки, места, здоровье, свободное время",
+    vocab_kz:"400–600 сөз: танысу, отбасы, күнделікті дағдылар, орындар, денсаулық, бос уақыт",
+    topics_ru:"Знакомство · Семья · Любимые вещи · Ежедневные привычки · Места · Здоровье · Свободное время",
+    topics_kz:"Танысу · Отбасы · Сүйікті заттар · Күнделікті дағдылар · Орындар · Денсаулық · Бос уақыт",
+    method_ru:"Базовая лексика и простые фразы. Основы грамматики. Элементарные повседневные ситуации",
+    method_kz:"Негізгі сөздік пен қарапайым фраздар. Грамматика негіздері. Элементарлы күнделікті жағдайлар",
+    book_ru:"Speakout 3rd edition A1 + Workbook",book_kz:"Speakout 3rd edition A1 + Workbook"
+  },
+  "Elementary A2": {
+    age:"8 класс и выше / 8 сынып және одан жоғары",duration_ru:"6 месяцев (группа) / 3 месяца (инд.)",duration_kz:"6 ай (топта) / 3 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n💎 Платинум: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n💎 Платинум: 95–100%",
+    skills_ru:"описывать события в прошлом (Past Simple)\nговорить о планах (going to)\nделать покупки и общаться в магазине/кафе\nписать короткие сообщения, письма, описания",
+    skills_kz:"өткен оқиғаларды сипаттау (Past Simple)\nжоспарлар туралы айту (going to)\nсауда жасау және дүкен/кафеде сөйлесу\nқысқа хабарламалар мен хаттар жазу",
+    vocab_ru:"700–1000 слов: о себе, семья, питание, дом, прошлое, город, учёба/работа, планы",
+    vocab_kz:"700–1000 сөз: өзім, отбасы, тамақтану, үй, өткен шақ, қала, оқу/жұмыс, жоспарлар",
+    topics_ru:"О себе · Семья · Питание · Дом · Прошлые события · Город · Учёба/работа · Планы",
+    topics_kz:"Өзім туралы · Отбасы · Тамақтану · Үй · Өткен оқиғалар · Қала · Оқу/жұмыс · Жоспарлар",
+    method_ru:"Прошедшее и будущее время. Умение строить более связные предложения",
+    method_kz:"Өткен мен болашақ шақ. Жүйелі сөйлемдер құру дағдысы",
+    book_ru:"Speakout 3rd edition A2 + Workbook",book_kz:"Speakout 3rd edition A2 + Workbook"
+  },
+  "Pre-Intermediate A2+": {
+    age:"8 класс и выше / 8 сынып және одан жоғары",duration_ru:"7 месяцев (группа) / 3 месяца (инд.)",duration_kz:"7 ай (топта) / 3 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n💎 Платинум: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n💎 Платинум: 95–100%",
+    skills_ru:"говорить о прошлом, настоящем и ближайшем будущем\nвыражать мнение и объяснять причины\nвести повседневные разговоры без поддержки",
+    skills_kz:"өткен, қазіргі және жақын болашақ туралы сөйлеу\nпікір білдіру және себептерді түсіндіру\nқолдаусыз күнделікті сөйлесулер жүргізу",
+    vocab_ru:"1200–1500 слов: жизнь, учёба, работа, семья, опыт, свободное время, планы и мечты",
+    vocab_kz:"1200–1500 сөз: өмір, оқу, жұмыс, отбасы, тәжірибе, бос уақыт, жоспарлар мен арман",
+    topics_ru:"Моя жизнь · Предложения · Жизненный опыт · Ценные вещи · Свободное время · Будущие планы",
+    topics_kz:"Менің өмірім · Ұсыныстар · Өмірлік тәжірибе · Бағалы заттар · Бос уақыт · Болашақ жоспарлар",
+    method_ru:"Повседневная жизнь, расширение словарного запаса, связные высказывания",
+    method_kz:"Күнделікті өмір, сөздік қорын кеңейту, жүйелі сөйлеу",
+    book_ru:"Speakout 3rd edition A2+ + Workbook",book_kz:"Speakout 3rd edition A2+ + Workbook"
+  },
+  "Intermediate B1": {
+    age:"8 класс и выше / 8 сынып және одан жоғары",duration_ru:"7 месяцев (группа) / 4 месяца (инд.)",duration_kz:"7 ай (топта) / 4 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n💎 Платинум: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n💎 Платинум: 95–100%",
+    skills_ru:"говорить о себе, опыте и планах\nписать emails, короткие тексты\nиспользовать модальные глаголы, условные предложения, пассив",
+    skills_kz:"өзі, тәжірибесі мен жоспарлары туралы айту\nemail, қысқа мәтіндер жазу\nмодальдық етістіктер, шартты сөйлемдер, пассив қолдану",
+    vocab_ru:"1700–2000 слов: люди, отношения, истории, планы, достижения, новости, путешествия",
+    vocab_kz:"1700–2000 сөз: адамдар, қарым-қатынастар, хикаялар, жоспарлар, жетістіктер, саяхат",
+    topics_ru:"Люди и характер · Истории · Планы · Достижения · Новости · Творчество · Путешествия",
+    topics_kz:"Адамдар мен мінез · Хикаялар · Жоспарлар · Жетістіктер · Жаңалықтар · Шығармашылық · Саяхат",
+    method_ru:"Уровень самостоятельного общения. Связная речь на знакомые темы. Реальные тексты и аудио",
+    method_kz:"Өзіндік қарым-қатынас деңгейі. Таныс тақырыптарда жүйелі сөйлеу. Нақты мәтіндер мен аудио",
+    book_ru:"Speakout 3rd edition B1 + Workbook",book_kz:"Speakout 3rd edition B1 + Workbook"
+  },
+  "Upper-Intermediate B2": {
+    age:"8 класс и выше / 8 сынып және одан жоғары",duration_ru:"8 месяцев (группа) / 4 месяца (инд.)",duration_kz:"8 ай (топта) / 4 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n💎 Платинум: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n💎 Платинум: 95–100%",
+    skills_ru:"свободно говорить на разные темы\nпонимать речь носителей, видео и новости\nписать письма, эссе и отчёты\nиспользовать идиомы и сложную грамматику",
+    skills_kz:"әртүрлі тақырыпта еркін сөйлеу\nана тілінде сөйлеушілер мен жаңалықтарды түсіну\nхаттар, эссе мен есептер жазу\nидиомалар мен күрделі грамматиканы қолдану",
+    vocab_ru:"3000–4000 слов: личность, страны и культуры, кино, образ жизни, карьера, общество",
+    vocab_kz:"3000–4000 сөз: тұлға, елдер мен мәдениеттер, кино, өмір салты, мансап, қоғам",
+    topics_ru:"Личность · Страны и культуры · Кино · Образ жизни · Карьера · Общество",
+    topics_kz:"Тұлға · Елдер мен мәдениеттер · Кино · Өмір салты · Мансап · Қоғам",
+    method_ru:"Реальные жизненные ситуации. Детальное высказывание мнения. Сложная грамматика и богатая лексика",
+    method_kz:"Нақты өмірлік жағдайлар. Пікірді егжей-тегжейлі білдіру. Күрделі грамматика мен бай сөздік",
+    book_ru:"Speakout 3rd edition B2 + Workbook",book_kz:"Speakout 3rd edition B2 + Workbook"
+  },
+  "Advanced C1–C2": {
+    age:"8 класс и выше / 8 сынып және одан жоғары",duration_ru:"8 месяцев (группа) / 4 месяца (инд.)",duration_kz:"8 ай (топта) / 4 ай (жеке)",
+    cert_ru:"4 сертификата:\n⬜ Белый: 0–59%\n🟦 Синий: 60–79%\n🟥 Красный: 80–94%\n💎 Платинум: 95–100%",
+    cert_kz:"4 сертификат:\n⬜ Ақ: 0–59%\n🟦 Көк: 60–79%\n🟥 Қызыл: 80–94%\n💎 Платинум: 95–100%",
+    skills_ru:"свободно и точно говорить на сложные темы\nучаствовать в дебатах и выражать нюансы мнения\nиспользовать продвинутую грамматику и богатую лексику\nписать эссе, отчёты и формальные тексты",
+    skills_kz:"күрделі тақырыптарда еркін және дәл сөйлеу\nдебаттарға қатысу және пікірдің нюанстарын білдіру\nжетілдірілген грамматика мен бай сөздікті қолдану\nэссе, есептер мен ресми мәтіндер жазу",
+    vocab_ru:"5000–10 000 слов: обучение, культура, карьера, общество, медиа, технологии, здоровье",
+    vocab_kz:"5000–10 000 сөз: оқу, мәдениет, мансап, қоғам, медиа, технология, денсаулық",
+    topics_ru:"Обучение · Культура · Карьера · Общество · Медиа и технологии · Здоровье",
+    topics_kz:"Оқу · Мәдениет · Мансап · Қоғам · Медиа мен технология · Денсаулық",
+    method_ru:"Свободное и уверенное владение. Понимание сложной речи. Профессиональный English",
+    method_kz:"Еркін және сенімді меңгеру. Күрделі сөйлеуді түсіну. Кәсіби ағылшын тілі",
+    book_ru:"Speakout 3rd edition C1–C2 + Workbook",book_kz:"Speakout 3rd edition C1–C2 + Workbook"
+  },
+  "IELTS": {
+    age:"8 класс и выше / 8 сынып және одан жоғары",duration_ru:"4,5 месяца (группа) / 2 месяца (инд.)",duration_kz:"4,5 ай (топта) / 2 ай (жеке)",
+    cert_ru:"Сертификат об окончании курса IELTS",cert_kz:"IELTS курсын аяқтау сертификаты",
+    skills_ru:"Reading — стратегии работы с академическими текстами\nWriting — Task 1 (графики и схемы) и Task 2 (эссе)\nListening — стратегии восприятия речи на слух\nSpeaking — Part 1, 2 и 3 с практикой и обратной связью",
+    skills_kz:"Reading — академиялық мәтіндермен жұмыс стратегиялары\nWriting — Task 1 (графиктер) және Task 2 (эссе)\nListening — сөйлеуді тыңдап қабылдау стратегиялары\nSpeaking — Part 1, 2 және 3 тәжірибемен",
+    vocab_ru:"Академическая лексика для всех 4 разделов IELTS, сложные структуры и эссе-форматы",
+    vocab_kz:"IELTS-тің барлық 4 бөліміне арналған академиялық сөздік, күрделі құрылымдар мен эссе форматтары",
+    topics_ru:"Стратегии Reading · Task 1 Writing · Task 2 Эссе · Listening · Speaking Part 1–3 · Пробные тесты",
+    topics_kz:"Reading стратегиялары · Task 1 Writing · Task 2 Эссе · Listening · Speaking Part 1–3 · Тәжірибелік тесттер",
+    method_ru:"Авторский курс от Expert Dilorom. Разбор всех частей экзамена. Пробные тесты и обратная связь",
+    method_kz:"Expert Dilorom авторлық курсы. Емтиханның барлық бөлімін талдау. Тәжірибелік тесттер мен кері байланыс",
+    book_ru:"IELTS pack by Expert Dilorom",book_kz:"IELTS pack by Expert Dilorom"
+  }
+};
+
+let pmLang = 'ru';
+
+function pmSetLang(l) {
+  pmLang = l;
+  document.getElementById('pmTabRu').style.cssText = l==='ru'
+    ? 'flex:1;padding:10px 0;border:1.5px solid var(--primary);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;background:var(--primary);color:#fff;'
+    : 'flex:1;padding:10px 0;border:1.5px solid var(--gray-200);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;background:#f8f8fc;color:var(--gray-500);';
+  document.getElementById('pmTabKz').style.cssText = l==='kz'
+    ? 'flex:1;padding:10px 0;border:1.5px solid var(--primary);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;background:var(--primary);color:#fff;'
+    : 'flex:1;padding:10px 0;border:1.5px solid var(--gray-200);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;background:#f8f8fc;color:var(--gray-500);';
+  pmRender();
+}
+
+function pmBuildMessage(key, d) {
+  if (pmLang === 'ru') {
+    return `📚 *GES — ${key}*\n\n`+
+      `👶 *Возраст:* ${d.age}\n`+
+      `⏳ *Продолжительность:* ${d.duration_ru}\n\n`+
+      `🏅 *Сертификаты:*\n${d.cert_ru}\n\n`+
+      `📖 *Учебник:* ${d.book_ru}\n\n`+
+      `✅ *Чему научится ваш ребёнок:*\n${d.skills_ru}\n\n`+
+      `💬 *Темы для разговора:*\n${d.topics_ru}\n\n`+
+      `📝 *Словарный запас:*\n${d.vocab_ru}\n\n`+
+      `🎯 *Метод обучения:*\n${d.method_ru}\n\n`+
+      `Записывайтесь — мы рады видеть вашего ребёнка! 🎉`;
+  } else {
+    return `📚 *GES — ${key}*\n\n`+
+      `👶 *Жасы:* ${d.age}\n`+
+      `⏳ *Ұзақтығы:* ${d.duration_kz}\n\n`+
+      `🏅 *Сертификаттар:*\n${d.cert_kz}\n\n`+
+      `📖 *Оқулық:* ${d.book_kz}\n\n`+
+      `✅ *Балаңыз не үйренеді:*\n${d.skills_kz}\n\n`+
+      `💬 *Сөйлесу тақырыптары:*\n${d.topics_kz}\n\n`+
+      `📝 *Сөздік қоры:*\n${d.vocab_kz}\n\n`+
+      `🎯 *Оқыту әдісі:*\n${d.method_kz}\n\n`+
+      `Жазылыңыз — балаңызды қуана күтеміз! 🎉`;
+  }
+}
+
+function pmRender() {
+  const key = document.getElementById('pmLevelSel').value;
+  const d = PM_LEVELS[key];
+  if (!d) return;
+  document.getElementById('pmMsgBox').textContent = pmBuildMessage(key, d);
+}
+
+function pmCopy() {
+  const text = document.getElementById('pmMsgBox').textContent;
+  const btn = document.getElementById('pmCopyBtn');
+  const orig = btn.innerHTML;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.innerHTML = '✅ Copied!';
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    btn.innerHTML = '✅ Copied!';
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  });
+}
+</script>
+
+</body>
+</html>
