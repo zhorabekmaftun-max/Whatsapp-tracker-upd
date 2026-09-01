@@ -1878,6 +1878,7 @@ async function submitToQC(isResubmit) {
   const data = getTrackerSnapshot();
   if (!data.fullName) { showToast('Please enter your name first','error'); return; }
   if (!data.numGroups) { showToast('Select your number of groups first','error'); return; }
+  if (trackerLocked) { showToast(lockMessage(),'error'); return; }
   const month = viewingMonth || data.month || new Date().toISOString().slice(0,7);
   data.month = month;
   const existing = localStorage.getItem(getStorageKey(month));
@@ -2905,6 +2906,33 @@ let viewingMonth = null;
 
 function getStorageKey(month) { return 'ges_tracker_'+currentUser.username+'_'+month; }
 
+// ── EDIT WINDOW ──────────────────────────────────────────────
+// The current month is always editable. The previous month stays editable
+// during the first GRACE_DAYS days of the new month, so teachers can finish
+// / correct the month that just ended.
+const GRACE_DAYS = 5;
+function todayISO() { return new Date().toISOString(); }
+function currentMonthStr() { return todayISO().slice(0,7); }
+function todayDayOfMonth() { return parseInt(todayISO().slice(8,10),10); }
+function prevMonthStr(ym) {
+  const [y,m] = (ym || currentMonthStr()).split('-').map(Number);
+  const d = new Date(Date.UTC(y, m-1, 1));
+  d.setUTCMonth(d.getUTCMonth()-1);
+  return d.toISOString().slice(0,7);
+}
+function inGracePeriod() { return todayDayOfMonth() <= GRACE_DAYS; }
+// Last calendar day of the grace window, e.g. "Sep 5"
+function graceDeadlineLabel() {
+  const [y,m] = currentMonthStr().split('-').map(Number);
+  const d = new Date(Date.UTC(y, m-1, GRACE_DAYS));
+  return d.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+}
+function isEditableMonth(month) {
+  const current = currentMonthStr();
+  if (month === current) return true;
+  return inGracePeriod() && month === prevMonthStr(current);
+}
+
 function getUserMonths() {
   if(!currentUser)return[];
   const prefix='ges_tracker_'+currentUser.username+'_';
@@ -2927,12 +2955,14 @@ async function syncUserMonthsFromFB() {
 function buildMonthSelector() {
   const sel=document.getElementById('history-month-select');
   if(!sel||!currentUser)return;
-  const current=new Date().toISOString().slice(0,7);
+  const current=currentMonthStr();
   const saved=getUserMonths();
   if(!saved.includes(current))saved.push(current);
+  const grace=inGracePeriod()?prevMonthStr(current):null;
+  if(grace && !saved.includes(grace))saved.push(grace);
   if(viewingMonth && !saved.includes(viewingMonth))saved.push(viewingMonth);
   saved.sort().reverse();
-  sel.innerHTML=saved.map(m=>`<option value="${m}">${m===current?'📅 '+m+' (Current)':'📁 '+m}</option>`).join('');
+  sel.innerHTML=saved.map(m=>`<option value="${m}">${m===current?'📅 '+m+' (Current)':m===grace?'✏️ '+m+' (Open)':'📁 '+m}</option>`).join('');
   sel.value=viewingMonth||current;
 }
 
@@ -2947,7 +2977,7 @@ function switchTrackerMonth(val) {
 function lockMessage() {
   return trackerLockReason === 'approved'
     ? '🔒 This month was approved and locked by QC — changes are not allowed'
-    : '📁 Past months are read-only';
+    : `📁 Past months are read-only — last month can only be edited until the ${GRACE_DAYS}th`;
 }
 
 function applyTrackerLock() {
@@ -2974,13 +3004,17 @@ async function loadMonthFromHistory(month) {
   // Check if approved BEFORE deciding lock state
   let isApproved = false;
   if (raw) { try { isApproved = !!JSON.parse(raw)._qcApproved; } catch(e){} }
-  const isLocked = isHistory || isApproved;
+  const isGrace = isHistory && isEditableMonth(month);
+  const isLocked = (isHistory && !isGrace) || isApproved;
   trackerLocked = isLocked;
-  trackerLockReason = isApproved ? 'approved' : isHistory ? 'history' : null;
-  banner.style.display=isLocked?'flex':'none';
+  trackerLockReason = isApproved ? 'approved' : isLocked ? 'history' : null;
+  banner.style.display=(isLocked||isGrace)?'flex':'none';
   if (isApproved) {
     banner.style.background='#d5f5d6'; banner.style.borderColor='#a8d8a9'; banner.style.color='#1b5e20';
     banner.innerHTML=`✅ <strong>Approved by QC</strong> — This tracker has been reviewed and locked. No further changes allowed. <button class="btn btn-sm btn-secondary" onclick="loadMonthFromHistory('${current}')" style="margin-left:auto;">↩ Current Month</button>`;
+  } else if (isGrace) {
+    banner.style.background='#e3f2fd'; banner.style.borderColor='#64b5f6'; banner.style.color='#0d47a1';
+    banner.innerHTML=`✏️ Editing <strong>${month}</strong> — last month is still open until <strong>${graceDeadlineLabel()}</strong>. <button class="btn btn-sm btn-secondary" onclick="loadMonthFromHistory('${current}')" style="margin-left:auto;">↩ Current Month</button>`;
   } else if (isHistory) {
     banner.style.background='#fff3cd'; banner.style.borderColor='#ffc107'; banner.style.color='#856404';
     banner.innerHTML=`📁 Viewing <strong>${month}</strong> — past month (read-only). <button class="btn btn-sm btn-secondary" onclick="loadMonthFromHistory('${current}')" style="margin-left:auto;">↩ Current Month</button>`;
